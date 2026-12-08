@@ -31,3 +31,15 @@ export const PRAYER_CONFIG = {
   NOTIFICATION_CHANNEL_NAME: "Pengingat Waktu Sholat",
   NOTIFICATION_TAG: "prayer-reminder",
 } as const;
+
+/** Batas dan parameter validasi autentikasi pengguna. */
+export const AUTH_CONFIG = {
+  MIN_PASSWORD_LENGTH: 6,
+} as const;
+
+/** Nama tabel cloud Supabase yang dikelola oleh layer layanan. */
+export const CLOUD_TABLES = {
+  ENTRIES: "entries",
+  ITEMS: "items",
+  NOTES: "notess",
+} as const;

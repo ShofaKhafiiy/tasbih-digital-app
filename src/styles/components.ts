@@ -4,9 +4,12 @@
  */
 
 import type { AppColors } from "@/constants/colors";
+import { makeAuthStyles } from "./components/auth";
 import { makeHomeStyles } from "./components/home";
 import { makeNavigationStyles } from "./components/navigation";
+import { makePrayerStyles } from "./components/prayer";
 import { makeScreenStyles } from "./components/screens";
+import { makeTargetSheetStyles } from "./components/targetSheet";
 import { makeTasbihStyles } from "./components/tasbih";
 
 /**
@@ -17,7 +20,10 @@ import { makeTasbihStyles } from "./components/tasbih";
  */
 export function makeComponentStyles(colors: AppColors) {
   return {
+    ...makeAuthStyles(colors),
     ...makeHomeStyles(colors),
+    ...makePrayerStyles(colors),
+    ...makeTargetSheetStyles(colors),
     ...makeTasbihStyles(colors),
     ...makeNavigationStyles(colors),
     ...makeScreenStyles(colors),

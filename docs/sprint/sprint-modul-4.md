@@ -2,8 +2,9 @@
 
 - **Status:** Draft (`sprint-generator`)
 - **Track:** `B` (*Manual Feature — Modul 4: Database & Autentikasi*)
+- **Sumber Milestone:** [`MODUL 4 - DATABASE & AUTENTIKASI.pdf`](../milestone/MODUL%204%20-%20DATABASE%20%26%20AUTENTIKASI.pdf)
 - **Estimasi Durasi:** `4h`
-- **Prasyarat Wajib:** Baca `../ARCHITECTURE.md` agar seluruh implementasi mematuhi 5 prinsip inti (SoC, SRP, Strict Types, Fail Fast Logging, KISS & POLA).
+- **Prasyarat Wajib:** Baca `../ARCHITECTURE.md` agar seluruh implementasi mematuhi prinsip inti proyek (SoC, SRP, Strict Types, Fail Fast Logging, KISS & POLA).
 
 ---
 
@@ -22,7 +23,7 @@ Membangun sistem autentikasi *end-to-end* pada `tasbih-digital-app` yang memenuh
 
 ---
 
-## 2. Target Konsep (`CONCEPT_CHECKLIST.md`)
+## 2. Target Konsep Modul 4
 
 - [ ] `expo-secure-store` (`setItemAsync`, `getItemAsync`, `deleteItemAsync`) & Custom Storage Adapter (`ExpoSecureStoreAdapter`)
 - [ ] Environment Variables (`.env`, `EXPO_PUBLIC_*`) & Singleton Supabase Client (`@supabase/supabase-js`)
@@ -33,7 +34,7 @@ Membangun sistem autentikasi *end-to-end* pada `tasbih-digital-app` yang memenuh
 
 ---
 
-## 3. Peta Layer & File Target (`ARCHITECTURE.md`)
+## 3. Peta Layer & File Target (`../ARCHITECTURE.md`)
 
 Alur dependensi tetap **satu arah** dari atas ke bawah:
 
@@ -103,7 +104,7 @@ src/app/ (Screens & Guards)
 
 ---
 
-## 5. Checklist Sebelum Commit (`ARCHITECTURE.md`)
+## 5. Checklist Sebelum Commit (`../ARCHITECTURE.md`)
 
 - [ ] `npx tsc --noEmit` lulus tanpa error.
 - [ ] `npm run lint` lulus tanpa error.

@@ -1,12 +1,22 @@
 /**
- * @file Halaman tab Pengaturan untuk mengelola tema, getaran, reset otomatis, efek 3D, dan hapus riwayat.
+ * @file Halaman tab Pengaturan untuk mengelola akun, tema, getaran, reset otomatis, efek 3D, dan hapus riwayat.
  * @layer App / Screens
  */
 
-import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import Header from "@/components/ui/Header";
+import { useAuth } from "@/context/AuthContext";
 import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -23,7 +33,9 @@ const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
 export default function Settings() {
   const { colors } = useTheme();
   const { global, component } = useAppStyles();
+  const { user, signOut } = useAuth();
   const { clearSessions } = useSessions();
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const {
     themeMode,
     setThemeMode,
@@ -34,6 +46,40 @@ export default function Settings() {
     ambient3D,
     toggleAmbient3D,
   } = useSettings();
+
+  async function handleSignOut() {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    try {
+      const { error } = await signOut();
+      if (error) {
+        Alert.alert("Gagal Keluar", error);
+      }
+    } catch (error) {
+      console.error("[Settings.handleSignOut]", error);
+      Alert.alert("Gagal Keluar", "Terjadi kesalahan saat keluar dari akun.");
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
+  function confirmSignOut() {
+    if (isSigningOut) return;
+    Alert.alert(
+      "Keluar dari akun?",
+      "Anda perlu masuk kembali untuk mengakses akun ini.",
+      [
+        { text: "Batal", style: "cancel" },
+        {
+          text: "Keluar",
+          style: "destructive",
+          onPress: () => {
+            void handleSignOut();
+          },
+        },
+      ],
+    );
+  }
 
   function confirmClear() {
     Alert.alert(
@@ -60,7 +106,38 @@ export default function Settings() {
       >
         <Header subtitle="Sesuaikan pengalaman Anda" />
 
-        <Text style={global.sectionEyebrow}>Tampilan</Text>
+        <Text style={global.sectionEyebrow}>Akun</Text>
+        <View style={component.settingRow}>
+          <View style={component.settingInfo}>
+            <Text style={component.settingLabel}>
+              {user?.metadata.displayName ||
+                user?.metadata.callsign ||
+                "Pengguna Tamu"}
+            </Text>
+            <Text style={component.settingHint}>
+              {user?.email ?? "Belum masuk ke akun Supabase"}
+            </Text>
+          </View>
+        </View>
+        {user ? (
+          <Pressable
+            onPress={confirmSignOut}
+            disabled={isSigningOut}
+            style={[
+              component.dangerButton,
+              isSigningOut && { opacity: 0.6 },
+            ]}
+            accessibilityRole="button"
+          >
+            {isSigningOut ? (
+              <ActivityIndicator color={colors.danger} />
+            ) : (
+              <Text style={component.dangerText}>Keluar (Sign Out)</Text>
+            )}
+          </Pressable>
+        ) : null}
+
+        <Text style={[global.sectionEyebrow, { marginTop: 24 }]}>Tampilan</Text>
         <View
           style={[
             component.settingRow,

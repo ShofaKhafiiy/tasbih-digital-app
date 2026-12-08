@@ -1,61 +1,99 @@
 /**
- * @file Context autentikasi global (kerangka awal / stub Fase 0 sebelum integrasi Supabase).
+ * @file Context autentikasi global dengan auto-rehydration sesi awal dan subscription real-time.
  * @layer Context
  */
 
-import { createContext, useCallback, useContext, useMemo } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 
+import {
+  getCurrentSession,
+  signInWithEmail,
+  signOutUser,
+  signUpWithEmail,
+  subscribeAuthState,
+} from "@/services/authService";
 import type {
   AuthActionResult,
   AuthContextValue,
   AuthCredentials,
+  AuthSession,
   SignUpPayload,
 } from "@/types";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** Provider autentikasi sementara (stub Fase 0) untuk membuka pengembangan paralel UI dan guard. */
+/** Provider autentikasi global yang mengelola sesi, rehidrasi startup, dan aksi auth. */
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getCurrentSession()
+      .then((initialSession) => {
+        if (!isMounted) return;
+        setSession(initialSession);
+      })
+      .catch((error) => {
+        console.error("[AuthContext.rehydrate]", error);
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      });
+
+    const unsubscribe = subscribeAuthState((_event, nextSession) => {
+      if (!isMounted) return;
+      setSession(nextSession);
+      setIsLoading(false);
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
+  }, []);
+
   const signIn = useCallback(
     async (credentials: AuthCredentials): Promise<AuthActionResult> => {
-      console.warn(
-        "[AuthContext.stub] signIn dipanggil sebelum implementasi Fase 1:",
-        credentials.email,
-      );
-      return { error: "AuthContext masih dalam mode stub (Fase 0)." };
+      return signInWithEmail(credentials);
     },
     [],
   );
 
   const signUp = useCallback(
     async (payload: SignUpPayload): Promise<AuthActionResult> => {
-      console.warn(
-        "[AuthContext.stub] signUp dipanggil sebelum implementasi Fase 1:",
-        payload.email,
-      );
-      return { error: "AuthContext masih dalam mode stub (Fase 0)." };
+      return signUpWithEmail(payload);
     },
     [],
   );
 
   const signOut = useCallback(async (): Promise<AuthActionResult> => {
-    console.warn(
-      "[AuthContext.stub] signOut dipanggil sebelum implementasi Fase 1",
-    );
-    return { error: "AuthContext masih dalam mode stub (Fase 0)." };
+    return signOutUser();
   }, []);
+
+  const user = session?.user ?? null;
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      user: null,
-      session: null,
-      isLoading: false,
+      user,
+      session,
+      isLoading,
       signIn,
       signUp,
       signOut,
     }),
-    [signIn, signUp, signOut],
+    [user, session, isLoading, signIn, signUp, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

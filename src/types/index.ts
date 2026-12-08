@@ -4,6 +4,7 @@
  */
 
 export * from "./auth";
+export * from "./cloud";
 export * from "./dhikr";
 export * from "./guide";
 export * from "./prayer";

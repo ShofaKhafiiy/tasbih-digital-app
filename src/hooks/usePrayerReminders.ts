@@ -22,7 +22,7 @@ export function usePrayerReminders(
     if (loading || schedules.length === 0) return;
 
     schedulePrayerReminders(schedules).catch((error) => {
-      console.warn("[usePrayerReminders]", error);
+      console.warn("[usePrayerReminders.schedulePrayerReminders]", error);
     });
   }, [loading, schedules]);
 }

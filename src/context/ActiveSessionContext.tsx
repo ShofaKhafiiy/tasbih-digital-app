@@ -22,6 +22,7 @@ import { useTapCooldown } from "@/hooks/useTapCooldown";
 import { getStorageJson, setStorageJson } from "@/services/storageService";
 import type { Dhikr } from "@/types/dhikr";
 import type { ActiveSession } from "@/types/session";
+import { sanitizeActiveSession } from "@/utils/activeSession";
 import { clampTarget, getDhikrById } from "@/utils/dhikr";
 
 interface ActiveSessionContextValue {
@@ -59,26 +60,6 @@ function triggerHaptic(task: Promise<void>) {
   });
 }
 
-function sanitize(raw: unknown): ActiveSession | null {
-  if (!raw || typeof raw !== "object") return null;
-  const value = raw as Record<string, unknown>;
-  const dhikr = DHIKR_LIST.find((d) => d.id === value.dhikrId);
-  if (!dhikr) return null;
-  if (typeof value.count !== "number" || value.count < 0) return null;
-
-  return {
-    dhikrId: dhikr.id,
-    target:
-      typeof value.target === "number"
-        ? clampTarget(value.target)
-        : dhikr.target,
-    count: Math.floor(value.count),
-    startedAt:
-      typeof value.startedAt === "number" ? value.startedAt : Date.now(),
-    completed: value.completed === true,
-  };
-}
-
 /** Provider state sesi tasbih aktif beserta persistensi ter-debounce ke AsyncStorage. */
 export function ActiveSessionProvider({ children }: { children: ReactNode }) {
   const { addSession } = useSessions();
@@ -92,7 +73,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
 
-    getStorageJson(STORAGE_KEYS.ACTIVE_SESSION, sanitize)
+    getStorageJson(STORAGE_KEYS.ACTIVE_SESSION, sanitizeActiveSession)
       .then((parsed) => {
         if (!alive || !parsed) return;
         sessionSavedRef.current = parsed.completed;

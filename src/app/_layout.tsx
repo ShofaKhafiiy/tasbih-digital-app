@@ -1,5 +1,5 @@
 /**
- * @file Layout akar aplikasi: memuat font, menyusun hierarki Provider, mengatur Stack navigasi, dan mengontrol SplashScreen.
+ * @file Layout akar aplikasi: memuat font, menyusun hierarki Provider, memasang guard rute, dan mengontrol SplashScreen.
  * @layer App / Layout
  */
 
@@ -14,88 +14,102 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 
 import SplashReveal from "@/components/brand/SplashReveal";
-import {
-  ActiveSessionProvider,
-  useActiveSession,
-} from "@/context/ActiveSessionContext";
+import { ActiveSessionProvider, useActiveSession } from "@/context/ActiveSessionContext";
+import { AuthProvider } from "@/context/AuthContext";
 import { SessionsProvider, useSessions } from "@/context/SessionsContext";
 import { SettingsProvider, useSettings } from "@/context/SettingsContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { useRouteGuard } from "@/hooks/useRouteGuard";
+import { useAppStyles } from "@/styles";
 
 void SplashScreen.preventAutoHideAsync();
 
 SplashScreen.setOptions({
-  duration: 280,
-  fade: true,
+    duration: 280,
+    fade: true
 });
 
 /** Komponen akar yang membungkus seluruh rute dengan Provider aplikasi. */
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    Amiri_400Regular,
-    Fraunces_600SemiBold,
-    PlusJakartaSans_400Regular,
-    PlusJakartaSans_500Medium,
-    PlusJakartaSans_600SemiBold,
-    PlusJakartaSans_700Bold,
-  });
+    const [fontsLoaded, fontError] = useFonts({
+        Amiri_400Regular,
+        Fraunces_600SemiBold,
+        PlusJakartaSans_400Regular,
+        PlusJakartaSans_500Medium,
+        PlusJakartaSans_600SemiBold,
+        PlusJakartaSans_700Bold
+    });
 
-  return (
-    <SettingsProvider>
-      <ThemeProvider>
-        <SessionsProvider>
-          <ActiveSessionProvider>
-            <AppShell fontsReady={fontsLoaded || Boolean(fontError)} />
-          </ActiveSessionProvider>
-        </SessionsProvider>
-      </ThemeProvider>
-    </SettingsProvider>
-  );
+    return (
+        <SettingsProvider>
+            <ThemeProvider>
+                <AuthProvider>
+                    <SessionsProvider>
+                        <ActiveSessionProvider>
+                            <AppShell fontsReady={fontsLoaded || Boolean(fontError)} />
+                        </ActiveSessionProvider>
+                    </SessionsProvider>
+                </AuthProvider>
+            </ThemeProvider>
+        </SettingsProvider>
+    );
 }
 
 function AppShell({ fontsReady }: { fontsReady: boolean }) {
-  const { hydrated: settingsHydrated } = useSettings();
-  const { hydrated: sessionsHydrated } = useSessions();
-  const { hydrated: activeHydrated } = useActiveSession();
-  const { colors, scheme } = useTheme();
+    const { hydrated: settingsHydrated } = useSettings();
+    const { hydrated: sessionsHydrated } = useSessions();
+    const { hydrated: activeHydrated } = useActiveSession();
+    const { isGuardBlocking } = useRouteGuard();
+    const { colors, scheme } = useTheme();
+    const { component } = useAppStyles();
 
-  const [showReveal, setShowReveal] = useState(true);
+    const [showReveal, setShowReveal] = useState(true);
 
-  const ready =
-    fontsReady && settingsHydrated && sessionsHydrated && activeHydrated;
+    const ready =
+        fontsReady && settingsHydrated && sessionsHydrated && activeHydrated && !isGuardBlocking;
 
-  useEffect(() => {
-    if (!ready) return;
-    const frame = requestAnimationFrame(() => {
-      SplashScreen.hideAsync().catch((error) => {
-        console.warn("[RootLayout.hideSplash]", error);
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [ready]);
+    useEffect(() => {
+        if (!ready) return;
+        const frame = requestAnimationFrame(() => {
+            SplashScreen.hideAsync().catch((error) => {
+                console.warn("[RootLayout.hideSplash]", error);
+            });
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [ready]);
 
-  const handleRevealDone = useCallback(() => setShowReveal(false), []);
+    const handleRevealDone = useCallback(() => setShowReveal(false), []);
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-          animation: "fade",
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ title: "Tasbih Digital" }} />
-        <Stack.Screen name="counting" options={{ title: "Tasbih Berjalan" }} />
-        <Stack.Screen name="recap" options={{ title: "Hasil Tasbih" }} />
-        <Stack.Screen name="dzikir/[id]" options={{ title: "Detail Dzikir" }} />
-        <Stack.Screen name="panduan" options={{ title: "Panduan" }} />
-      </Stack>
-      {ready && showReveal && <SplashReveal onDone={handleRevealDone} />}
-    </View>
-  );
+    return (
+        <View style={{ flex: 1, backgroundColor: colors.background }}>
+            <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+            <Stack
+                screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: colors.background },
+                    animation: "fade"
+                }}
+            >
+                <Stack.Screen name="(auth)" options={{ title: "Autentikasi" }} />
+                <Stack.Screen name="(tabs)" options={{ title: "Tasbih Digital" }} />
+                <Stack.Screen name="counting" options={{ title: "Tasbih Berjalan" }} />
+                <Stack.Screen name="recap" options={{ title: "Hasil Tasbih" }} />
+                <Stack.Screen name="dzikir/[id]" options={{ title: "Detail Dzikir" }} />
+                <Stack.Screen name="panduan" options={{ title: "Panduan" }} />
+                <Stack.Screen name="items" options={{ title: "Daftar Item" }} />
+                <Stack.Screen name="entries" options={{ title: "Jurnal Pribadi" }} />
+                <Stack.Screen name="notes" options={{ title: "Catatan" }} />
+            </Stack>
+            {isGuardBlocking && (
+                <View style={component.authLoadingShield}>
+                    <ActivityIndicator size="large" color={colors.primary} />
+                    <Text style={component.authLoadingText}>Memeriksa sesi...</Text>
+                </View>
+            )}
+            {ready && showReveal && <SplashReveal onDone={handleRevealDone} />}
+        </View>
+    );
 }

@@ -47,6 +47,25 @@ export interface AuthState {
   isLoading: boolean;
 }
 
+/** Mode formulir autentikasi yang didukung. */
+export type AuthFormMode = "signIn" | "signUp";
+
+/** Parameter input mentah dari formulir autentikasi. */
+export interface AuthValidationInput {
+  mode: AuthFormMode;
+  email: string;
+  password: string;
+  displayName?: string;
+}
+
+/** Hasil validasi input autentikasi beserta nilai yang sudah disanitasi. */
+export interface AuthValidationResult {
+  valid: boolean;
+  error: string | null;
+  sanitizedEmail: string;
+  sanitizedDisplayName?: string;
+}
+
 /** Kontrak lengkap nilai dan aksi yang diekspos oleh `AuthProvider` dan `useAuth()`. */
 export interface AuthContextValue extends AuthState {
   signIn: (credentials: AuthCredentials) => Promise<AuthActionResult>;

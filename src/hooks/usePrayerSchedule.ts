@@ -26,7 +26,7 @@ export function usePrayerSchedule() {
         if (!cancelled) setSchedules(result);
       })
       .catch((err) => {
-        console.error("[usePrayerSchedule]", err);
+        console.error("[usePrayerSchedule.getPrayerSchedule]", err);
         if (!cancelled) setError("Jadwal Sholat tidak dapat dimuat");
       })
       .finally(() => {

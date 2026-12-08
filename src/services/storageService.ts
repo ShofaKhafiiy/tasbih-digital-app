@@ -14,18 +14,18 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
  * @returns Data hasil sanitasi, atau `null` jika kosong, rusak, atau gagal dibaca.
  */
 export async function getStorageJson<T>(
-  key: string,
-  sanitize: (raw: unknown) => T | null,
+    key: string,
+    sanitize: (raw: unknown) => T | null
 ): Promise<T | null> {
-  try {
-    const raw = await AsyncStorage.getItem(key);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    return sanitize(parsed);
-  } catch (error) {
-    console.error("[storageService.getStorageJson]", key, error);
-    return null;
-  }
+    try {
+        const raw = await AsyncStorage.getItem(key);
+        if (!raw) return null;
+        const parsed: unknown = JSON.parse(raw);
+        return sanitize(parsed);
+    } catch (error) {
+        console.error("[storageService.getStorageJson]", key, error);
+        return null;
+    }
 }
 
 /**
@@ -34,13 +34,10 @@ export async function getStorageJson<T>(
  * @param key - Kunci AsyncStorage tujuan.
  * @param value - Nilai yang akan diserialisasi ke JSON.
  */
-export async function setStorageJson(
-  key: string,
-  value: unknown,
-): Promise<void> {
-  try {
-    await AsyncStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    console.error("[storageService.setStorageJson]", key, error);
-  }
+export async function setStorageJson(key: string, value: unknown): Promise<void> {
+    try {
+        await AsyncStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+        console.error("[storageService.setStorageJson]", key, error);
+    }
 }
