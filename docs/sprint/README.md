@@ -11,8 +11,8 @@ Direktori ini mengelola rencana eksekusi dinamis per modul praktikum yang dituru
 | Modul | Status | Dokumen Sprint | Pembagian Tugas (2 Anggota) | Ringkasan Fokus |
 | :--- | :--- | :--- | :--- | :--- |
 | **Modul 1–3** | `[x]` Selesai | *(Sudah terintegrasi di codebase)* | — | Sintaks & UI dasar, state/hooks, navigasi Expo Router, pemrograman asinkron, dan integrasi API jadwal salat |
-| **Modul 4** | `[ ]` **AKTIF** | [`./sprint-modul-4.md`](./sprint-modul-4.md) | [`./pembagian-modul-4.md`](./pembagian-modul-4.md) | Autentikasi Supabase, `expo-secure-store`, `AuthContext` real-time, form login/register, dan *Route Protection Guard* |
-| **Modul 5** | `[ ]` Belum Dimulai | *(Menunggu modul aktif)* | *(Menunggu modul aktif)* | Akses perangkat native (`expo-location`, `expo-document-picker`, `expo-camera`, dan izin perangkat) |
+| **Modul 4** | `[x]` Selesai | [`./sprint-modul-4.md`](./sprint-modul-4.md) | [`./pembagian-modul-4.md`](./pembagian-modul-4.md) | Autentikasi Supabase, `expo-secure-store`, `AuthContext` real-time, form login/register, dan *Route Protection Guard* |
+| **Modul 5** | `[ ]` **AKTIF** | [`./sprint-modul-5.md`](./sprint-modul-5.md) | [`./pembagian-modul-5.md`](./pembagian-modul-5.md) | Tugas Pekan Demo: `expo-location` + `expo-sensors` (`Magnetometer` Kompas Kiblat) & PDF alur logika 5–10 halaman |
 | **Modul 6** | `[ ]` Belum Dimulai | *(Menunggu modul aktif)* | *(Menunggu modul aktif)* | Notifikasi lokal terjadwal, pendaftaran `ExponentPushToken`, siklus hidup notifikasi, dan *deep linking* |
 
 ---
