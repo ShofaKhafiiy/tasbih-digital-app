@@ -1,5 +1,5 @@
 /**
- * @file Konfigurasi terpusat aplikasi (kunci storage, batas sesi, dan jadwal salat).
+ * @file Konfigurasi terpusat aplikasi (kunci storage, batas sesi, jadwal salat, dan kompas Kiblat).
  * @layer Constants
  */
 
@@ -42,4 +42,12 @@ export const CLOUD_TABLES = {
   ENTRIES: "entries",
   ITEMS: "items",
   NOTES: "notess",
+} as const;
+
+/** Konfigurasi koordinat Ka'bah dan parameter sensor Kompas Kiblat. */
+export const QIBLA_CONFIG = {
+  KAABA_LAT: 21.4225,
+  KAABA_LNG: 39.8262,
+  MAGNETOMETER_INTERVAL_MS: 100,
+  ALIGNED_THRESHOLD_DEG: 5,
 } as const;

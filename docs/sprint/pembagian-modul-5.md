@@ -33,14 +33,14 @@ Fase 3 (1 jam — Integrasi, PDF 5–10 Halaman, & Simulasi Demo Asprak)
 
 Kerjakan singkat bersama-sama di branch dasar (atau langsung pada `PRAK-MODUL-5`) sebelum bercabang menjadi dua branch anggota:
 
-- [ ] Instalasi dependensi bersama via Expo CLI: `npx expo install expo-location expo-sensors`.
-- [ ] Tambahkan `QIBLA_CONFIG` (`KAABA_LAT`, `KAABA_LNG`, `MAGNETOMETER_INTERVAL_MS`, `ALIGNED_THRESHOLD_DEG`) di `src/constants/config.ts`.
-- [ ] Buat `src/types/device.ts` dan ekspor di `src/types/index.ts` berisi kontrak tipe bersama:
+- [x] Instalasi dependensi bersama via Expo CLI: `npx expo install expo-location expo-sensors`.
+- [x] Tambahkan `QIBLA_CONFIG` (`KAABA_LAT`, `KAABA_LNG`, `MAGNETOMETER_INTERVAL_MS`, `ALIGNED_THRESHOLD_DEG`) di `src/constants/config.ts`.
+- [x] Buat `src/types/device.ts` dan ekspor di `src/types/index.ts` berisi kontrak tipe bersama:
   - `LocationPermissionState` (`"granted" | "denied" | "undetermined"`)
   - `DeviceLocationData` (`latitude`, `longitude`, `accuracy`, `timestamp`)
   - `CompassReading` (`headingDeg`, `isAvailable`)
   - `QiblaState` (`headingDeg`, `qiblaBearingDeg`, `relativeQiblaDeg`, `isAligned`, `isSensorAvailable`, `errorMessage`)
-- [ ] Buat kerangka awal (*stub*) `src/hooks/useDeviceLocation.ts` dan `src/hooks/useQiblaCompass.ts` yang mengekspor antarmuka kembalian tetap agar Anggota B dapat langsung membangun UI kompas dan kartu lokasi dengan data *dummy* sementara tanpa menunggu Anggota A selesai menghubungkan sensor fisik.
+- [x] Buat kerangka awal (*stub*) `src/hooks/useDeviceLocation.ts` dan `src/hooks/useQiblaCompass.ts` yang mengekspor antarmuka kembalian tetap agar Anggota B dapat langsung membangun UI kompas dan kartu lokasi dengan data *dummy* sementara tanpa menunggu Anggota A selesai menghubungkan sensor fisik.
 
 ---
 

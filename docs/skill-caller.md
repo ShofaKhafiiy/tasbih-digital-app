@@ -8,8 +8,7 @@ Dokumen ini berfungsi sebagai registri kendali terpusat untuk seluruh sub-skill 
 
 | Status | Nama Skill | Mode | Lokasi File Skill | Kondisi Pemicu |
 | :---: | :--- | :---: | :--- | :--- |
-
-*(Belum ada sub-skill yang terdaftar. Tambahkan baris baru pada tabel di atas menggunakan spesifikasi kolom standar di bawah ini.)*
+| [x] | mental-model-mentor | offer | [SKILL.md](./sub-skills/mental-model-mentor/SKILL.md) | Saat memulai atau mengeksekusi sprint/implementasi fitur baru secara terbimbing |
 
 ---
 
