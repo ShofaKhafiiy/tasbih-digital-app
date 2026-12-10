@@ -1,40 +1,138 @@
 /**
- * @file Stub awal hook pengelola lokasi perangkat untuk kontrak paralel Fase 0.
+ * @file Hook pengelola izin akses dan pengambilan koordinat GPS perangkat.
  * @layer Hooks
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import {
+  getCurrentDeviceLocation,
+  requestForegroundLocationPermission,
+} from "@/services/locationService";
 import type {
   DeviceLocationData,
   LocationPermissionState,
   UseDeviceLocationResult,
 } from "@/types";
 
-const DUMMY_LOCATION: DeviceLocationData = {
-  latitude: -7.96662,
-  longitude: 112.632632,
-  accuracy: 12,
-  timestamp: 1700000000000,
-};
+interface ResolvedLocationState {
+  permission: LocationPermissionState;
+  location: DeviceLocationData | null;
+  errorMessage: string | null;
+}
 
 /**
- * Menyediakan data lokasi dummy sementara dan kontrak aksi refresh sebelum layanan GPS terhubung.
+ * Mengambil status izin dan koordinat GPS perangkat tanpa memutasi state React secara langsung.
  *
- * @returns Objek status lokasi, izin akses, indikator loading, pesan error, dan `refreshLocation`.
+ * @returns Hasil resolusi status izin, koordinat lokasi, dan pesan error jika ada.
+ */
+async function resolveDeviceLocationState(): Promise<ResolvedLocationState> {
+  try {
+    const permission = await requestForegroundLocationPermission();
+    if (permission !== "granted") {
+      return {
+        permission,
+        location: null,
+        errorMessage:
+          "Izin lokasi belum diberikan. Aktifkan izin lokasi untuk menghitung arah Kiblat.",
+      };
+    }
+
+    const location = await getCurrentDeviceLocation();
+    if (location === null) {
+      return {
+        permission,
+        location: null,
+        errorMessage:
+          "Koordinat GPS tidak dapat dibaca. Pastikan layanan lokasi perangkat aktif.",
+      };
+    }
+
+    return {
+      permission,
+      location,
+      errorMessage: null,
+    };
+  } catch (error) {
+    console.error("[useDeviceLocation.resolveDeviceLocationState]", error);
+    return {
+      permission: "denied",
+      location: null,
+      errorMessage: "Terjadi kesalahan saat membaca lokasi perangkat.",
+    };
+  }
+}
+
+/**
+ * Mengelola permintaan izin lokasi foreground dan pembaruan koordinat GPS perangkat.
+ * Mencegah pembaruan state setelah unmount serta menahan permintaan ganda bersamaan.
+ *
+ * @returns Status lokasi, status izin, indikator loading, pesan error, dan `refreshLocation`.
  */
 export function useDeviceLocation(): UseDeviceLocationResult {
-  const [location, setLocation] = useState<DeviceLocationData | null>(DUMMY_LOCATION);
-  const permissionStatus: LocationPermissionState = "granted";
-  const isLoading = false;
-  const errorMessage: string | null = null;
+  const [location, setLocation] = useState<DeviceLocationData | null>(null);
+  const [permissionStatus, setPermissionStatus] =
+    useState<LocationPermissionState>("undetermined");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const isMountedRef = useRef<boolean>(true);
+  const isRequestingRef = useRef<boolean>(false);
+
+  const applyResolvedState = useCallback((result: ResolvedLocationState) => {
+    setPermissionStatus(result.permission);
+    setLocation(result.location);
+    setErrorMessage(result.errorMessage);
+  }, []);
 
   const refreshLocation = useCallback(async (): Promise<void> => {
-    setLocation((prev) => ({
-      ...(prev ?? DUMMY_LOCATION),
-      timestamp: Date.now(),
-    }));
-  }, []);
+    if (isRequestingRef.current) {
+      return;
+    }
+
+    isRequestingRef.current = true;
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const result = await resolveDeviceLocationState();
+      if (isMountedRef.current) {
+        applyResolvedState(result);
+      }
+    } finally {
+      isRequestingRef.current = false;
+      if (isMountedRef.current) {
+        setIsLoading(false);
+      }
+    }
+  }, [applyResolvedState]);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    let cancelled = false;
+
+    async function initLocation(): Promise<void> {
+      isRequestingRef.current = true;
+      try {
+        const result = await resolveDeviceLocationState();
+        if (!cancelled && isMountedRef.current) {
+          applyResolvedState(result);
+        }
+      } finally {
+        isRequestingRef.current = false;
+        if (!cancelled && isMountedRef.current) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void initLocation();
+
+    return () => {
+      cancelled = true;
+      isMountedRef.current = false;
+    };
+  }, [applyResolvedState]);
 
   return {
     location,
