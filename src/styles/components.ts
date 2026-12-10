@@ -8,6 +8,7 @@ import { makeAuthStyles } from "./components/auth";
 import { makeHomeStyles } from "./components/home";
 import { makeNavigationStyles } from "./components/navigation";
 import { makePrayerStyles } from "./components/prayer";
+import { makeQiblaStyles } from "./components/qibla";
 import { makeScreenStyles } from "./components/screens";
 import { makeTargetSheetStyles } from "./components/targetSheet";
 import { makeTasbihStyles } from "./components/tasbih";
@@ -23,6 +24,7 @@ export function makeComponentStyles(colors: AppColors) {
     ...makeAuthStyles(colors),
     ...makeHomeStyles(colors),
     ...makePrayerStyles(colors),
+    ...makeQiblaStyles(colors),
     ...makeTargetSheetStyles(colors),
     ...makeTasbihStyles(colors),
     ...makeNavigationStyles(colors),
