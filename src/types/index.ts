@@ -4,7 +4,6 @@
  */
 
 export * from "./auth";
-export * from "./cloud";
 export * from "./device";
 export * from "./dhikr";
 export * from "./guide";

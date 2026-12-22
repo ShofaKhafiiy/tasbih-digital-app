@@ -99,9 +99,6 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
                 <Stack.Screen name="recap" options={{ title: "Hasil Tasbih" }} />
                 <Stack.Screen name="dzikir/[id]" options={{ title: "Detail Dzikir" }} />
                 <Stack.Screen name="panduan" options={{ title: "Panduan" }} />
-                <Stack.Screen name="items" options={{ title: "Daftar Item" }} />
-                <Stack.Screen name="entries" options={{ title: "Jurnal Pribadi" }} />
-                <Stack.Screen name="notes" options={{ title: "Catatan" }} />
                 <Stack.Screen name="qibla" options={{ title: "Arah Kiblat" }} />
             </Stack>
             {isGuardBlocking && (

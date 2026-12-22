@@ -37,13 +37,6 @@ export const AUTH_CONFIG = {
   MIN_PASSWORD_LENGTH: 6,
 } as const;
 
-/** Nama tabel cloud Supabase yang dikelola oleh layer layanan. */
-export const CLOUD_TABLES = {
-  ENTRIES: "entries",
-  ITEMS: "items",
-  NOTES: "notess",
-} as const;
-
 /** Konfigurasi koordinat Ka'bah dan parameter sensor Kompas Kiblat. */
 export const QIBLA_CONFIG = {
   KAABA_LAT: 21.4225,

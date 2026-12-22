@@ -124,24 +124,15 @@ export default function Home() {
 
                 <PrayerTimesBar schedules={prayerSchedules} />
 
-                <View style={{ flexDirection: "row", gap: spacing.md, marginBottom: 12 }}>
-                    <Pressable
-                        onPress={() => router.push("/notes")}
-                        style={[global.ghostButton, { flex: 1 }]}
-                        accessibilityRole="button"
-                    >
-                        <Text style={global.ghostButtonText}>Simpan</Text>
-                    </Pressable>
-                    <Pressable
-                        onPress={() => router.push("/qibla")}
-                        style={[global.ghostButton, { flex: 1 }]}
-                        accessibilityRole="button"
-                        accessibilityLabel="Buka Kompas Arah Kiblat"
-                    >
-                        <Ionicons name="compass-outline" size={18} color={colors.ink} />
-                        <Text style={global.ghostButtonText}>Arah Kiblat</Text>
-                    </Pressable>
-                </View>
+                <Pressable
+                    onPress={() => router.push("/qibla")}
+                    style={[global.ghostButton, { marginBottom: 12 }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Buka Kompas Arah Kiblat"
+                >
+                    <Ionicons name="compass-outline" size={18} color={colors.ink} />
+                    <Text style={global.ghostButtonText}>Arah Kiblat</Text>
+                </Pressable>
 
                 <TasbihHeroCard
                     dhikr={dhikr}
