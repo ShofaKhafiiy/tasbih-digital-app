@@ -1,39 +1,26 @@
 # Panduan Cepat Memilih Boilerplate (Live Coding 25 Menit)
 
-Gunakan alur **01 → 02 → 03 → 04** ini untuk menyesuaikan boilerplate dengan variasi soal apa pun:
+Folder ini berisi template siap pakai untuk *live coding* modifikasi proyek. Template khusus **Modul 4 (Supabase)** dipisahkan ke dalam sub-folder [`boilerplate-4/`](./boilerplate-4/), sedangkan template di folder utama siap dipakai untuk **Modul 5 (Device Access)** maupun kebutuhan umum (routing & kerangka UI).
 
 ---
 
-## Ringkasan Keputusan Cepat (10 Detik)
+## Ringkasan Keputusan Cepat (Modul 5 — Device Access)
 
-| Kata Kunci di Soal | File & Bagian yang Dipakai |
-| :--- | :--- |
-| **"Disable RLS"** / tidak ada isolasi akun | [01-supabase-sql.md](./01-supabase-sql.md) → **Bagian A** |
-| **"Aktifkan RLS"** / **"hanya bisa lihat data sendiri"** / ada `user_id` | [01-supabase-sql.md](./01-supabase-sql.md) → **Bagian B** |
-| Operasi apa pun ke tabel Supabase (`insert` / `select` / `delete`) | [02-service-crud-template.md](./02-service-crud-template.md) |
-| Hanya **Input + Tombol Simpan + Alert** (tanpa daftar) | [03-screen-form-list-template.md](./03-screen-form-list-template.md) → **Template A** |
-| Ada **Daftar (`FlatList`)** / **Pull-to-Refresh** / **Hapus item** | [03-screen-form-list-template.md](./03-screen-form-list-template.md) → **Template B** |
-| **"Buat halaman baru"** + **"tombol navigasi"** | [04-routing-dan-tombol.md](./04-routing-dan-tombol.md) → **Bagian 1 & 2** |
+- **Butuh halaman baru + tombol navigasi di beranda:**
+  Gunakan [04-routing-dan-tombol.md](./04-routing-dan-tombol.md) → daftar `<Stack.Screen>` di `src/app/_layout.tsx` + tombol `router.push(...)` di `src/app/(tabs)/index.tsx`.
+- **Butuh Service/Hook baru untuk `expo-location`, sensor `expo-sensors` (+ cleanup `.remove()`), atau `expo-haptics`:**
+  Gunakan [05-device-access-service-hook.md](./05-device-access-service-hook.md) → **Bagian A / B / C**.
+- **Butuh halaman UI untuk Permission + Lokasi/Sensor, `expo-document-picker`, `expo-camera`, atau `expo-sensors` + `expo-haptics`:**
+  Gunakan [06-device-access-screen-template.md](./06-device-access-screen-template.md) → **Template A / B / C / D**.
+- **Butuh kerangka layar Form / FlatList umum (non-device-access):**
+  Gunakan [03-screen-form-list-template.md](./03-screen-form-list-template.md) (sesuaikan atau hapus bagian Supabase jika tidak dipakai).
 
 ---
 
-## Detail Penyesuaian Tiap File
+## Arsip Modul 4 (Supabase SQL & CRUD) — `boilerplate-4/`
 
-1. **`01-supabase-sql.md`**
-   - **Bagian A:** Pakai kalau soal minta tabel simpel tanpa RLS. Pastikan ganti `nama_tabel` di **semua** baris (`create table`, `alter table`, dan `grant all`).
-   - **Bagian B:** Pakai kalau soal minta isolasi data per akun (multitenancy). Ganti `nama_tabel` dan nama kolom sesuai soal.
+Gunakan file di [`boilerplate-4/`](./boilerplate-4/) hanya jika soal modifikasi masih meminta tabel Supabase, RLS, atau operasi CRUD:
 
-2. **`02-service-crud-template.md`**
-   - Buat 1 file baru di `src/services/<fitur>Service.ts`.
-   - Ambil fungsi yang dibutuhkan saja (`createItem` untuk insert, `fetchItems` untuk select, `deleteItem` untuk delete).
-   - **Jika non-RLS (Bagian A SQL):** Hapus `userId` dari `createItem` dan kirim `{ nama_kolom }` saja.
-   - **Jika pakai RLS (Bagian B SQL):** Pertahankan `userId` di `createItem` agar `user_id` ikut terkirim saat `insert`.
-
-3. **`03-screen-form-list-template.md`**
-   - **Template A:** Untuk soal ringkas (hanya form kirim + `Alert`, tanpa daftar).
-   - **Template B:** Untuk soal yang menampilkan daftar (`FlatList`), *pull-to-refresh*, atau hapus data. Jika soal tidak minta hapus, buang tombol `Hapus` di `renderItem`.
-   - Jika non-RLS, hapus `useAuth()` dan argumen `user?.id` saat memanggil `createItem`.
-
-4. **`04-routing-dan-tombol.md`**
-   - **Bagian 1:** Daftarkan `<Stack.Screen name="..." />` di `src/app/_layout.tsx`.
-   - **Bagian 2:** Tambahkan tombol navigasi `router.push("/...")` di `src/app/(tabs)/index.tsx` (halaman utama) atau `settings.tsx` sesuai permintaan soal.
+1. [`boilerplate-4/01-supabase-sql.md`](./boilerplate-4/01-supabase-sql.md) — SQL buat tabel tanpa RLS (**Bagian A**) atau dengan RLS per user (**Bagian B**).
+2. [`boilerplate-4/02-service-crud-template.md`](./boilerplate-4/02-service-crud-template.md) — Service `insert` / `select` / `delete` Supabase.
+3. [`boilerplate-4/05-multi-kolom-dan-tipe-data.md`](./boilerplate-4/05-multi-kolom-dan-tipe-data.md) — Panduan penyesuaian multi-kolom dan tipe data.
