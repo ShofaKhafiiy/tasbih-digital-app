@@ -3,6 +3,8 @@
  * @layer App / Screens
  */
 
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { type Href, router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -225,6 +227,26 @@ export default function Settings() {
             {...switchColors}
           />
         </View>
+
+        <Text style={[global.sectionEyebrow, { marginTop: 24 }]}>
+          Notifikasi
+        </Text>
+        <Pressable
+          onPress={() => router.push("/notifications" as Href)}
+          style={component.settingRow}
+          accessibilityRole="button"
+          accessibilityLabel="Buka Pusat Notifikasi dan Push Token"
+        >
+          <View style={component.settingInfo}>
+            <Text style={component.settingLabel}>
+              Pusat Notifikasi &amp; Push Token
+            </Text>
+            <Text style={component.settingHint}>
+              Uji pengingat lokal, daftarkan token, dan pantau deep linking.
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </Pressable>
 
         <Text style={[global.sectionEyebrow, { marginTop: 24 }]}>Data</Text>
         <Pressable

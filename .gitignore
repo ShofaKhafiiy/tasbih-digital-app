@@ -42,3 +42,7 @@ example
 # generated native folders
 /ios
 /android
+
+# firebase / push credentials (do not commit)
+google-services.json
+*-firebase-adminsdk-*.json

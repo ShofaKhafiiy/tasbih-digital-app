@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "Tasbih Digital",
-    "slug": "project-tasbih-digital",
+    "owner": "usernamekus-team",
+    "slug": "prak-mobile-m6-demo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -11,6 +12,8 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.usernameku.tasbihdigital",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#F7F1E7",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -44,6 +47,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2944bc53-6645-4a5f-8983-08d44bf7f600"
+      }
     }
   }
 }

@@ -22,6 +22,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { SessionsProvider, useSessions } from "@/context/SessionsContext";
 import { SettingsProvider, useSettings } from "@/context/SettingsContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { useNotificationListeners } from "@/hooks/useNotificationListeners";
 import { useRouteGuard } from "@/hooks/useRouteGuard";
 import { useAppStyles } from "@/styles";
 
@@ -63,6 +64,7 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
     const { hydrated: sessionsHydrated } = useSessions();
     const { hydrated: activeHydrated } = useActiveSession();
     const { isGuardBlocking } = useRouteGuard();
+    useNotificationListeners();
     const { colors, scheme } = useTheme();
     const { component } = useAppStyles();
 
@@ -100,6 +102,7 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
                 <Stack.Screen name="dzikir/[id]" options={{ title: "Detail Dzikir" }} />
                 <Stack.Screen name="panduan" options={{ title: "Panduan" }} />
                 <Stack.Screen name="qibla" options={{ title: "Arah Kiblat" }} />
+                <Stack.Screen name="notifications" options={{ title: "Pusat Notifikasi" }} />
             </Stack>
             {isGuardBlocking && (
                 <View style={component.authLoadingShield}>

@@ -10,3 +10,4 @@ export * from "./guide";
 export * from "./prayer";
 export * from "./session";
 export * from "./settings";
+export * from "./notification";

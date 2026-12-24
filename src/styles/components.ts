@@ -7,6 +7,7 @@ import type { AppColors } from "@/constants/colors";
 import { makeAuthStyles } from "./components/auth";
 import { makeHomeStyles } from "./components/home";
 import { makeNavigationStyles } from "./components/navigation";
+import { makeNotificationStyles } from "./components/notifications";
 import { makePrayerStyles } from "./components/prayer";
 import { makeQiblaStyles } from "./components/qibla";
 import { makeScreenStyles } from "./components/screens";
@@ -28,6 +29,7 @@ export function makeComponentStyles(colors: AppColors) {
     ...makeTargetSheetStyles(colors),
     ...makeTasbihStyles(colors),
     ...makeNavigationStyles(colors),
+    ...makeNotificationStyles(colors),
     ...makeScreenStyles(colors),
   };
 }

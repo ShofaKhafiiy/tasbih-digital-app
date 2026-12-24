@@ -44,3 +44,15 @@ export const QIBLA_CONFIG = {
   MAGNETOMETER_INTERVAL_MS: 100,
   ALIGNED_THRESHOLD_DEG: 5,
 } as const;
+
+/** Konfigurasi channel push, jadwal pengingat dzikir, dan fallback deep linking. */
+export const NOTIFICATION_CONFIG = {
+  PUSH_CHANNEL_ID: "tasbih-push-notifications",
+  PUSH_CHANNEL_NAME: "Notifikasi & Pengingat Dzikir",
+  DEFAULT_DELAY_SECONDS: 5,
+  DAILY_DHIKR_HOUR: 18,
+  DAILY_DHIKR_MINUTE: 30,
+  COPY_FEEDBACK_DURATION_MS: 2000,
+  DEFAULT_FALLBACK_ROUTE: "/(tabs)",
+  EXPO_PUSH_ENDPOINT: "https://exp.host/--/api/v2/push/send",
+} as const;
