@@ -4,7 +4,7 @@
  */
 
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Link } from "expo-router";
+import { type Href, Link, router } from "expo-router";
 import { Pressable, ScrollView, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -18,12 +18,28 @@ export default function PanduanIndex() {
   const { colors } = useTheme();
   const { global, component } = useAppStyles();
 
+  function handleBack(): void {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(tabs)/settings" as Href);
+  }
+
   return (
     <SafeAreaView style={global.container} edges={["top", "bottom"]}>
       <ScrollView
         contentContainerStyle={global.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        <Pressable
+          onPress={handleBack}
+          style={[global.iconButton, { marginBottom: 8 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Kembali ke pengaturan"
+        >
+          <Ionicons name="arrow-back" size={20} color={colors.ink} />
+        </Pressable>
         <Header subtitle="Panduan penggunaan" />
         {GUIDES.map((guide) => (
           <Link

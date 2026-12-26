@@ -4,7 +4,7 @@
  */
 
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router, useLocalSearchParams } from "expo-router";
+import { type Href, router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -27,12 +27,28 @@ export default function DzikirDetail() {
     router.push({ pathname: "/counting", params: { id: dhikr.id } });
   }
 
+  function handleBack(): void {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(tabs)" as Href);
+  }
+
   return (
     <SafeAreaView style={global.container} edges={["top", "bottom"]}>
       <ScrollView
         contentContainerStyle={global.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        <Pressable
+          onPress={handleBack}
+          style={[global.iconButton, { marginBottom: 8 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Kembali ke beranda"
+        >
+          <Ionicons name="arrow-back" size={20} color={colors.ink} />
+        </Pressable>
         <Header subtitle={dhikr.description} />
 
         <View style={{ alignItems: "center", paddingVertical: 12 }}>

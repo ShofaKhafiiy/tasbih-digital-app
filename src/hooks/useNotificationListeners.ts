@@ -3,11 +3,13 @@
  * @layer Hooks
  */
 
-import { type Href, useRouter } from "expo-router";
+import { type Href, useRootNavigationState, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 
 import {
   getInitialNotificationResponse,
+  getNotificationDeviceStatus,
+  registerForPushNotificationsAsync,
   subscribeForegroundNotification,
   subscribeNotificationResponse,
 } from "@/services/pushNotificationService";
@@ -59,14 +61,47 @@ function buildLifecycleEvent(
 /**
  * Mendaftarkan listener notifikasi Foreground, Background tap, dan Cold-Start
  * pada level shell aplikasi (`_layout.tsx`) serta membersihkan subscription saat unmount.
+ * Navigasi deep link ditunda sampai root navigator dan autentikasi siap.
  *
+ * @param canNavigate - Bernilai `true` setelah sesi, hidrasi, dan guard rute siap menavigasi.
  * @returns Data kejadian notifikasi terakhir yang diterima atau diketuk pengguna.
  */
-export function useNotificationListeners(): UseNotificationListenersResult {
+export function useNotificationListeners(
+  canNavigate = true,
+): UseNotificationListenersResult {
   const router = useRouter();
+  const rootNavigationState = useRootNavigationState();
+  const navReady = Boolean(rootNavigationState?.key);
+  const isReadyToNavigate = canNavigate && navReady;
+
   const [lastNotification, setLastNotification] =
     useState<NotificationLifecycleEvent | null>(latestNotificationEvent);
   const handledResponseIdRef = useRef<string | null>(null);
+  const pendingRouteRef = useRef<string | null>(null);
+  const isReadyRef = useRef<boolean>(isReadyToNavigate);
+  const silentRegisteredRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (!canNavigate || silentRegisteredRef.current) {
+      return;
+    }
+    silentRegisteredRef.current = true;
+    void getNotificationDeviceStatus().then((status) => {
+      if (status.isPhysicalDevice && status.permissionStatus === "granted") {
+        void registerForPushNotificationsAsync();
+      }
+    });
+  }, [canNavigate]);
+
+  useEffect(() => {
+    isReadyRef.current = isReadyToNavigate;
+    if (!isReadyToNavigate || pendingRouteRef.current === null) {
+      return;
+    }
+    const target = pendingRouteRef.current;
+    pendingRouteRef.current = null;
+    router.push(target as Href);
+  }, [isReadyToNavigate, router]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -86,7 +121,11 @@ export function useNotificationListeners(): UseNotificationListenersResult {
         setLastNotification(event);
       }
 
-      router.push(event.targetRoute as Href);
+      if (isReadyRef.current) {
+        router.push(event.targetRoute as Href);
+      } else {
+        pendingRouteRef.current = event.targetRoute;
+      }
     };
 
     const removeForeground = subscribeForegroundNotification((message) => {

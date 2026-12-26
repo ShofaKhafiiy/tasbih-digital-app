@@ -59,6 +59,11 @@ export function makeHomeStyles(colors: AppColors) {
       letterSpacing: 0.8,
       textTransform: "uppercase",
     },
+    heroActions: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+    },
     heroUndo: {
       width: 40,
       height: 40,

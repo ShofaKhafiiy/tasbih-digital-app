@@ -1,5 +1,5 @@
 /**
- * @file Context pengelola state sesi tasbih yang sedang berjalan (hitungan, target, undo, reset, auto-save).
+ * @file Context pengelola state sesi tasbih aktif yang terisolasi per akun pengguna.
  * @layer Context
  */
 
@@ -15,6 +15,7 @@ import {
 import type { ReactNode } from "react";
 
 import { SESSION_CONFIG, STORAGE_KEYS } from "@/constants/config";
+import { useAuth } from "@/context/AuthContext";
 import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
 import { DHIKR_LIST } from "@/data/dhikr";
@@ -24,6 +25,7 @@ import type { Dhikr } from "@/types/dhikr";
 import type { ActiveSession } from "@/types/session";
 import { sanitizeActiveSession } from "@/utils/activeSession";
 import { clampTarget, getDhikrById } from "@/utils/dhikr";
+import { buildUserStorageKey } from "@/utils/sessionSync";
 
 interface ActiveSessionContextValue {
   hydrated: boolean;
@@ -42,17 +44,17 @@ interface ActiveSessionContextValue {
 
 const defaultDhikr = DHIKR_LIST[0];
 
-const DEFAULT_ACTIVE: ActiveSession = {
-  dhikrId: defaultDhikr.id,
-  target: defaultDhikr.target,
-  count: 0,
-  startedAt: Date.now(),
-  completed: false,
-};
+function createDefaultActive(): ActiveSession {
+  return {
+    dhikrId: defaultDhikr.id,
+    target: defaultDhikr.target,
+    count: 0,
+    startedAt: Date.now(),
+    completed: false,
+  };
+}
 
-const ActiveSessionContext = createContext<ActiveSessionContextValue | null>(
-  null,
-);
+const ActiveSessionContext = createContext<ActiveSessionContextValue | null>(null);
 
 function triggerHaptic(task: Promise<void>) {
   task.catch((error) => {
@@ -60,50 +62,69 @@ function triggerHaptic(task: Promise<void>) {
   });
 }
 
-/** Provider state sesi tasbih aktif beserta persistensi ter-debounce ke AsyncStorage. */
+/** Provider state sesi tasbih aktif beserta persistensi terisolasi per akun ke AsyncStorage. */
 export function ActiveSessionProvider({ children }: { children: ReactNode }) {
+  const { user, isLoading: authLoading } = useAuth();
+  const userId = user?.id ?? null;
+  const storageKey = buildUserStorageKey(STORAGE_KEYS.ACTIVE_SESSION, userId);
+
   const { addSession } = useSessions();
   const { hapticsEnabled, autoReset } = useSettings();
   const canTap = useTapCooldown();
 
-  const [active, setActive] = useState<ActiveSession>(DEFAULT_ACTIVE);
+  const [active, setActive] = useState<ActiveSession>(createDefaultActive);
   const [hydrated, setHydrated] = useState(false);
   const sessionSavedRef = useRef(false);
+  const loadedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (authLoading) return;
     let alive = true;
 
-    getStorageJson(STORAGE_KEYS.ACTIVE_SESSION, sanitizeActiveSession)
-      .then((parsed) => {
-        if (!alive || !parsed) return;
+    async function loadActive(): Promise<void> {
+      if (userId === null) {
+        loadedKeyRef.current = null;
+        sessionSavedRef.current = false;
+        await Promise.resolve();
+        if (!alive) return;
+        setActive(createDefaultActive());
+        setHydrated(true);
+        return;
+      }
+
+      const parsed = await getStorageJson(storageKey, sanitizeActiveSession);
+      if (!alive) return;
+
+      loadedKeyRef.current = storageKey;
+      if (parsed) {
         sessionSavedRef.current = parsed.completed;
         setActive(parsed);
-      })
-      .finally(() => {
-        if (alive) setHydrated(true);
-      });
+      } else {
+        sessionSavedRef.current = false;
+        setActive(createDefaultActive());
+      }
+      setHydrated(true);
+    }
 
+    void loadActive();
     return () => {
       alive = false;
     };
-  }, []);
+  }, [authLoading, storageKey, userId]);
 
-  // Debounce agar tap cepat tidak menulis ke storage setiap ketukan.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || userId === null || loadedKeyRef.current !== storageKey) return;
     const timer = setTimeout(() => {
-      void setStorageJson(STORAGE_KEYS.ACTIVE_SESSION, active);
+      void setStorageJson(storageKey, active);
     }, SESSION_CONFIG.SAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [active, hydrated]);
+  }, [active, hydrated, storageKey, userId]);
 
   const dhikr = getDhikrById(active.dhikrId);
 
   const increment = useCallback(() => {
     if (!canTap()) return;
-    if (hapticsEnabled) {
-      triggerHaptic(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
-    }
+    if (hapticsEnabled) triggerHaptic(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
     setActive((prev) => {
       if (prev.completed) return prev;
       const count = prev.count + 1;
@@ -120,23 +141,14 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     sessionSavedRef.current = false;
-    setActive((prev) => ({
-      ...prev,
-      count: 0,
-      startedAt: Date.now(),
-      completed: false,
-    }));
+    setActive((prev) => ({ ...prev, count: 0, startedAt: Date.now(), completed: false }));
   }, []);
 
   const selectDhikr = useCallback(
     (dhikrId: string) => {
       const next = DHIKR_LIST.find((d) => d.id === dhikrId);
-      if (!next) return;
-      if (next.id === active.dhikrId) return;
-
-      if (hapticsEnabled) {
-        triggerHaptic(Haptics.selectionAsync());
-      }
+      if (!next || next.id === active.dhikrId) return;
+      if (hapticsEnabled) triggerHaptic(Haptics.selectionAsync());
       sessionSavedRef.current = false;
       setActive({
         dhikrId: next.id,
@@ -151,11 +163,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
 
   const setTarget = useCallback((value: number) => {
     const target = clampTarget(value);
-    setActive((prev) => ({
-      ...prev,
-      target,
-      completed: prev.count >= target,
-    }));
+    setActive((prev) => ({ ...prev, target, completed: prev.count >= target }));
   }, []);
 
   const finish = useCallback(() => {
@@ -173,7 +181,6 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
     reset();
   }, [active, addSession, reset]);
 
-  // Simpan sesi sekali saat target tercapai.
   useEffect(() => {
     if (!active.completed || sessionSavedRef.current) return;
     sessionSavedRef.current = true;
@@ -186,9 +193,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
       finishedAt: Date.now(),
     });
     if (hapticsEnabled) {
-      triggerHaptic(
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
-      );
+      triggerHaptic(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
     }
     if (autoReset) {
       const timer = setTimeout(reset, SESSION_CONFIG.AUTO_RESET_DELAY_MS);
@@ -237,9 +242,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
 export function useActiveSession() {
   const ctx = useContext(ActiveSessionContext);
   if (!ctx) {
-    throw new Error(
-      "useActiveSession harus dipakai di dalam ActiveSessionProvider",
-    );
+    throw new Error("useActiveSession harus dipakai di dalam ActiveSessionProvider");
   }
   return ctx;
 }

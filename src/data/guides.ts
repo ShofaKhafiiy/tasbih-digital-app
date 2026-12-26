@@ -19,8 +19,18 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "riwayat",
-    title: "Melihat Riwayat",
-    body: "Buka tab Riwayat untuk melihat sesi yang sudah selesai. Riwayat tersimpan otomatis di perangkat.",
+    title: "Melihat Riwayat & Cloud Sync",
+    body: "Buka tab Riwayat untuk melihat sesi yang sudah selesai. Data tersimpan lokal secara offline-first dan otomatis tersinkron ke akun Supabase Anda.",
+  },
+  {
+    slug: "kiblat",
+    title: "Arah Kiblat & Jadwal Salat",
+    body: "Buka Arah Kiblat dari Beranda untuk menentukan arah Ka'bah secara real-time dengan GPS dan magnetometer. Jadwal salat di Beranda juga otomatis menyesuaikan koordinat GPS (metode Kemenag RI).",
+  },
+  {
+    slug: "pengingat",
+    title: "Pengingat Ibadah",
+    body: "Buka Pengaturan > Pengingat Ibadah untuk mengaktifkan notifikasi waktu salat (H-15 menit & tepat adzan) serta jadwal dzikir pagi dan petang harian sesuai jam pilihan Anda.",
   },
 ];
 

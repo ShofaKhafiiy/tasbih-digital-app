@@ -1,5 +1,5 @@
 /**
- * @file Context penyimpan riwayat sesi tasbih yang telah selesai beserta persistensinya.
+ * @file Context penyimpan riwayat sesi tasbih offline-first yang terisolasi per akun & tersinkron ke Supabase.
  * @layer Context
  */
 
@@ -8,81 +8,133 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import type { ReactNode } from "react";
 
 import { SESSION_CONFIG, STORAGE_KEYS } from "@/constants/config";
+import { useAuth } from "@/context/AuthContext";
+import {
+  clearCloudSessions,
+  fetchCloudSessions,
+  upsertCloudSession,
+  upsertCloudSessionsBatch,
+} from "@/services/sessionSyncService";
 import { getStorageJson, setStorageJson } from "@/services/storageService";
-import type { Session } from "@/types/session";
+import type { Session, SessionSyncStatus } from "@/types/session";
+import {
+  buildUserStorageKey,
+  findLocalOnlySessions,
+  mergeSessions,
+  sanitizeSessions,
+} from "@/utils/sessionSync";
 
 interface SessionsContextValue {
   sessions: Session[];
   hydrated: boolean;
+  syncStatus: SessionSyncStatus;
   addSession: (session: Session) => void;
   clearSessions: () => void;
 }
 
 const SessionsContext = createContext<SessionsContextValue | null>(null);
 
-function isSession(value: unknown): value is Session {
-  if (!value || typeof value !== "object") return false;
-  const s = value as Record<string, unknown>;
-  return (
-    typeof s.id === "string" &&
-    typeof s.dhikrId === "string" &&
-    typeof s.count === "number" &&
-    typeof s.target === "number" &&
-    typeof s.startedAt === "number" &&
-    typeof s.finishedAt === "number"
-  );
-}
-
-function sanitizeSessions(raw: unknown): Session[] | null {
-  if (!Array.isArray(raw)) return null;
-  return raw.filter(isSession);
-}
-
-/** Provider riwayat sesi tasbih yang dimuat dari dan disimpan ke AsyncStorage. */
+/** Provider riwayat sesi tasbih offline-first per akun dengan sinkronisasi cloud Supabase. */
 export function SessionsProvider({ children }: { children: ReactNode }) {
+  const { user, isLoading: authLoading } = useAuth();
+  const userId = user?.id ?? null;
+  const storageKey = buildUserStorageKey(STORAGE_KEYS.SESSIONS, userId);
+
   const [sessions, setSessions] = useState<Session[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<SessionSyncStatus>("idle");
+  const loadedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (authLoading) return;
     let alive = true;
 
-    getStorageJson(STORAGE_KEYS.SESSIONS, sanitizeSessions)
-      .then((parsed) => {
-        if (!alive || !parsed) return;
-        setSessions(parsed);
-      })
-      .finally(() => {
-        if (alive) setHydrated(true);
-      });
+    async function loadAndSync(): Promise<void> {
+      if (userId === null) {
+        loadedKeyRef.current = null;
+        await Promise.resolve();
+        if (!alive) return;
+        setSessions([]);
+        setSyncStatus("idle");
+        setHydrated(true);
+        return;
+      }
 
+      const localSessions = (await getStorageJson(storageKey, sanitizeSessions)) ?? [];
+      if (!alive) return;
+
+      loadedKeyRef.current = storageKey;
+      setSessions(localSessions);
+      setHydrated(true);
+      setSyncStatus("syncing");
+
+      const { sessions: remoteSessions, error } = await fetchCloudSessions(userId);
+      if (!alive) return;
+
+      if (error !== null) {
+        setSyncStatus("offline");
+        return;
+      }
+
+      const merged = mergeSessions(
+        localSessions,
+        remoteSessions,
+        SESSION_CONFIG.MAX_SAVED_SESSIONS,
+      );
+      const localOnly = findLocalOnlySessions(localSessions, remoteSessions);
+      setSessions(merged);
+
+      if (localOnly.length > 0) {
+        const ok = await upsertCloudSessionsBatch(userId, localOnly);
+        if (alive) setSyncStatus(ok ? "synced" : "offline");
+      } else {
+        setSyncStatus("synced");
+      }
+    }
+
+    void loadAndSync();
     return () => {
       alive = false;
     };
-  }, []);
+  }, [authLoading, storageKey, userId]);
 
   useEffect(() => {
-    if (!hydrated) return;
-    void setStorageJson(STORAGE_KEYS.SESSIONS, sessions);
-  }, [sessions, hydrated]);
+    if (!hydrated || userId === null || loadedKeyRef.current !== storageKey) return;
+    void setStorageJson(storageKey, sessions);
+  }, [hydrated, sessions, storageKey, userId]);
 
-  const addSession = useCallback((session: Session) => {
-    setSessions((prev) =>
-      [session, ...prev].slice(0, SESSION_CONFIG.MAX_SAVED_SESSIONS),
-    );
-  }, []);
+  const addSession = useCallback(
+    (session: Session) => {
+      setSessions((prev) =>
+        [session, ...prev].slice(0, SESSION_CONFIG.MAX_SAVED_SESSIONS),
+      );
+      if (userId !== null) {
+        void upsertCloudSession(userId, session).then((ok) => {
+          setSyncStatus(ok ? "synced" : "offline");
+        });
+      }
+    },
+    [userId],
+  );
 
   const clearSessions = useCallback(() => {
     setSessions([]);
-  }, []);
+    if (userId !== null) {
+      void clearCloudSessions(userId).then((ok) => {
+        setSyncStatus(ok ? "synced" : "offline");
+      });
+    }
+  }, [userId]);
 
   return (
     <SessionsContext.Provider
-      value={{ sessions, hydrated, addSession, clearSessions }}
+      value={{ sessions, hydrated, syncStatus, addSession, clearSessions }}
     >
       {children}
     </SessionsContext.Provider>
@@ -90,7 +142,7 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * Hook untuk membaca daftar riwayat sesi serta menambah atau menghapus riwayat.
+ * Hook untuk membaca daftar riwayat sesi, status sinkronisasi cloud, serta menambah/menghapus riwayat.
  *
  * @returns Nilai context riwayat sesi.
  * @throws Error bila dipanggil di luar `SessionsProvider`.

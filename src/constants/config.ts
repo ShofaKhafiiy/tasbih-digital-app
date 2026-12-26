@@ -1,5 +1,5 @@
 /**
- * @file Konfigurasi terpusat aplikasi (kunci storage, batas sesi, jadwal salat, dan kompas Kiblat).
+ * @file Konfigurasi terpusat aplikasi (kunci storage, batas sesi, jadwal salat, kompas Kiblat, dan notifikasi).
  * @layer Constants
  */
 
@@ -24,6 +24,9 @@ export const SESSION_CONFIG = {
 /** Konfigurasi API jadwal salat dan pengingat notifikasi lokal. */
 export const PRAYER_CONFIG = {
   API_URL: "https://api.aladhan.com/v1/timingsByCity",
+  COORDS_API_URL: "https://api.aladhan.com/v1/timings",
+  CALCULATION_METHOD: 20,
+  REQUEST_TIMEOUT_MS: 8000,
   DEFAULT_CITY: "Malang",
   DEFAULT_COUNTRY: "Indonesia",
   REMINDER_LEAD_MINUTES: 15,
@@ -45,6 +48,18 @@ export const QIBLA_CONFIG = {
   ALIGNED_THRESHOLD_DEG: 5,
 } as const;
 
+/** Nama tabel cloud Supabase yang digunakan untuk sinkronisasi data pengguna. */
+export const SUPABASE_TABLES = {
+  DHIKR_SESSIONS: "dhikr_sessions",
+} as const;
+
+/** Informasi versi aplikasi dan ambang pemicu diagnostik tersembunyi. */
+export const APP_CONFIG = {
+  VERSION: "1.0.0",
+  DIAGNOSTICS_TAP_COUNT: 5,
+  DIAGNOSTICS_TAP_WINDOW_MS: 2000,
+} as const;
+
 /** Konfigurasi channel push, jadwal pengingat dzikir, dan fallback deep linking. */
 export const NOTIFICATION_CONFIG = {
   PUSH_CHANNEL_ID: "tasbih-push-notifications",
@@ -52,6 +67,12 @@ export const NOTIFICATION_CONFIG = {
   DEFAULT_DELAY_SECONDS: 5,
   DAILY_DHIKR_HOUR: 18,
   DAILY_DHIKR_MINUTE: 30,
+  MORNING_DHIKR_HOUR: 6,
+  MORNING_DHIKR_MINUTE: 0,
+  EVENING_DHIKR_HOUR: 18,
+  EVENING_DHIKR_MINUTE: 0,
+  TIME_STEP_MINUTES: 15,
+  RESCHEDULE_DEBOUNCE_MS: 400,
   COPY_FEEDBACK_DURATION_MS: 2000,
   DEFAULT_FALLBACK_ROUTE: "/(tabs)",
   EXPO_PUSH_ENDPOINT: "https://exp.host/--/api/v2/push/send",

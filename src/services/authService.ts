@@ -26,10 +26,6 @@ export function mapSupabaseSession(session: Session | null): AuthSession | null 
                 displayName:
                     typeof session.user.user_metadata?.displayName === "string"
                         ? session.user.user_metadata?.displayName
-                        : undefined,
-                callsign:
-                    typeof session.user.user_metadata?.callsign === "string"
-                        ? session.user.user_metadata?.callsign
                         : undefined
             }
         }

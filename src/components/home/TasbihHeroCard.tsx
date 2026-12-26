@@ -25,6 +25,7 @@ interface TasbihHeroCardProps {
   onIncrement: () => void;
   onUndo: () => void;
   onReset: () => void;
+  onInspectDhikr: () => void;
 }
 
 /** Kartu interaktif penghitung tasbih utama yang ditampilkan pada tab Beranda. */
@@ -39,6 +40,7 @@ export default function TasbihHeroCard({
   onIncrement,
   onUndo,
   onReset,
+  onInspectDhikr,
 }: TasbihHeroCardProps) {
   const { colors } = useTheme();
   const { global, component } = useAppStyles();
@@ -52,20 +54,30 @@ export default function TasbihHeroCard({
           <View style={component.heroPulseDot} />
           <Text style={component.heroHintText}>{statusLabel}</Text>
         </View>
-        <Pressable
-          onPress={onUndo}
-          disabled={count === 0 || completed}
-          accessibilityRole="button"
-          accessibilityLabel="Batalkan satu hitungan"
-          accessibilityState={{ disabled: count === 0 || completed }}
-          style={({ pressed }) => [
-            component.heroUndo,
-            pressed && { opacity: 0.7 },
-            (count === 0 || completed) && { opacity: 0.35 },
-          ]}
-        >
-          <Ionicons name="arrow-undo" size={18} color={colors.inkSoft} />
-        </Pressable>
+        <View style={component.heroActions}>
+          <Pressable
+            onPress={onInspectDhikr}
+            accessibilityRole="button"
+            accessibilityLabel={`Lihat detail bacaan ${dhikr.name}`}
+            style={({ pressed }) => [component.heroUndo, pressed && { opacity: 0.7 }]}
+          >
+            <Ionicons name="information-circle-outline" size={19} color={colors.inkSoft} />
+          </Pressable>
+          <Pressable
+            onPress={onUndo}
+            disabled={count === 0 || completed}
+            accessibilityRole="button"
+            accessibilityLabel="Batalkan satu hitungan"
+            accessibilityState={{ disabled: count === 0 || completed }}
+            style={({ pressed }) => [
+              component.heroUndo,
+              pressed && { opacity: 0.7 },
+              (count === 0 || completed) && { opacity: 0.35 },
+            ]}
+          >
+            <Ionicons name="arrow-undo" size={18} color={colors.inkSoft} />
+          </Pressable>
+        </View>
       </View>
 
       <Text style={component.heroArabic} allowFontScaling={false}>

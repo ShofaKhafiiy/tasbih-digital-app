@@ -3,6 +3,7 @@
  * @layer Services
  */
 
+import { isRunningInExpoGo } from "expo";
 import * as Notification from "expo-notifications";
 import { AndroidImportance } from "expo-notifications";
 import { Platform } from "react-native";
@@ -10,7 +11,7 @@ import { Platform } from "react-native";
 import { PRAYER_CONFIG } from "@/constants/config";
 import type { PrayerSchedule } from "@/types/prayer";
 import { parsePrayerTimeForDate } from "@/utils/dateFormat";
-import { getPrayerSchedule } from "./prayerService";
+import { getAdaptivePrayerSchedule } from "./prayerService";
 
 Notification.setNotificationHandler({
   handleNotification: async () => ({
@@ -44,7 +45,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
  * @returns `true` jika channel berhasil disiapkan pada perangkat Android.
  */
 export async function setupNotificationChannel(): Promise<boolean> {
-  if (Platform.OS !== "android") {
+  if (Platform.OS !== "android" || isRunningInExpoGo()) {
     return false;
   }
 
@@ -54,7 +55,6 @@ export async function setupNotificationChannel(): Promise<boolean> {
       {
         name: PRAYER_CONFIG.NOTIFICATION_CHANNEL_NAME,
         importance: AndroidImportance.MAX,
-        sound: "default",
         vibrationPattern: [0, 250, 250, 250],
       },
     );
@@ -86,6 +86,8 @@ async function scheduleReminder(
       body,
       sound: "default",
       data: {
+        screen: "/qibla",
+        source: "prayer-reminder",
         prayerName,
         reminderType,
         tag: PRAYER_CONFIG.NOTIFICATION_TAG,
@@ -99,6 +101,23 @@ async function scheduleReminder(
         : {}),
     },
   });
+}
+
+/**
+ * Membatalkan seluruh notifikasi pengingat waktu salat yang sedang terjadwal.
+ */
+export async function cancelPrayerReminders(): Promise<void> {
+  try {
+    const existing = await Notification.getAllScheduledNotificationsAsync();
+    for (const notification of existing) {
+      if (notification.content.data?.tag === PRAYER_CONFIG.NOTIFICATION_TAG) {
+        await Notification.cancelScheduledNotificationAsync(notification.identifier);
+      }
+    }
+  } catch (error) {
+    console.error("[prayerNotificationService.cancelPrayerReminders]", error);
+    throw error;
+  }
 }
 
 /**
@@ -119,18 +138,10 @@ export async function schedulePrayerReminders(
       return null;
     }
 
-    const schedules = preloaded ?? (await getPrayerSchedule());
+    const schedules = preloaded ?? (await getAdaptivePrayerSchedule()).schedules;
     const useChannel = Platform.OS === "android" && channelReady;
 
-    const existing = await Notification.getAllScheduledNotificationsAsync();
-
-    for (const notification of existing) {
-      if (notification.content.data?.tag === PRAYER_CONFIG.NOTIFICATION_TAG) {
-        await Notification.cancelScheduledNotificationAsync(
-          notification.identifier,
-        );
-      }
-    }
+    await cancelPrayerReminders();
 
     const leadMs = PRAYER_CONFIG.REMINDER_LEAD_MINUTES * 60 * 1000;
 

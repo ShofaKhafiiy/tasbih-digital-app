@@ -5,7 +5,7 @@
 
 import Ionicons from "@expo/vector-icons/Ionicons";
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { NOTIFICATION_CONFIG } from "@/constants/config";
 import { useTheme } from "@/context/ThemeContext";
@@ -67,7 +67,11 @@ export default function LocalReminderCard({
           accessibilityLabel="Kirim Notifikasi Instan"
           accessibilityState={{ disabled: isLoading, busy: isLoading }}
         >
-          <Ionicons name="flash-outline" size={18} color={colors.onPrimary} />
+          {isLoading ? (
+            <ActivityIndicator size="small" color={colors.onPrimary} />
+          ) : (
+            <Ionicons name="flash-outline" size={18} color={colors.onPrimary} />
+          )}
           <Text style={component.notifPrimaryButtonText}>Uji Notifikasi Instan</Text>
         </Pressable>
 

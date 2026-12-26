@@ -1,33 +1,35 @@
 /**
- * @file Layar Pusat Notifikasi yang mengomposisikan kontrol lokal, registrasi token push, dan inspeksi payload.
+ * @file Layar Pengingat Ibadah (pengingat waktu salat & dzikir harian) dengan panel diagnostik tersembunyi.
  * @layer App / Screens
  */
 
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
-import React from "react";
+import { type Href, router } from "expo-router";
+import React, { useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import LastNotificationCard from "@/components/notifications/LastNotificationCard";
-import LocalReminderCard from "@/components/notifications/LocalReminderCard";
-import PushTokenCard from "@/components/notifications/PushTokenCard";
+import DhikrReminderCard from "@/components/notifications/DhikrReminderCard";
+import PrayerReminderCard from "@/components/notifications/PrayerReminderCard";
+import PushDiagnosticsSection from "@/components/notifications/PushDiagnosticsSection";
+import { APP_CONFIG } from "@/constants/config";
 import { useTheme } from "@/context/ThemeContext";
 import { useNotificationCenter } from "@/hooks/useNotificationCenter";
 import { useLastNotification } from "@/hooks/useNotificationListeners";
 import { useAppStyles } from "@/styles";
 
 /**
- * Layar Pusat Notifikasi untuk menguji notifikasi lokal, mendaftarkan `ExponentPushToken`,
- * dan memantau notifikasi masuk/deep linking tanpa I/O langsung di lapisan UI.
+ * Layar Pengingat Ibadah untuk mengatur notifikasi waktu salat dan dzikir pagi/petang.
+ * Panel diagnostik push token disembunyikan di balik 5x ketukan pada versi aplikasi di footer.
  *
- * @returns Elemen JSX layar Pusat Notifikasi.
+ * @returns Elemen JSX layar Pengingat Ibadah.
  */
 export default function NotificationsScreen(): React.JSX.Element {
   const { colors } = useTheme();
   const { global, component } = useAppStyles();
 
   const {
+    reminders,
     expoPushToken,
     permissionStatus,
     isPhysicalDevice,
@@ -35,6 +37,9 @@ export default function NotificationsScreen(): React.JSX.Element {
     isLoading,
     errorMessage,
     isCopied,
+    togglePrayerReminders,
+    toggleDhikrReminder,
+    adjustDhikrReminderTime,
     registerPushToken,
     triggerInstantNotification,
     scheduleDelayedReminder,
@@ -44,16 +49,38 @@ export default function NotificationsScreen(): React.JSX.Element {
   } = useNotificationCenter();
 
   const lastNotification = useLastNotification();
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
+  const tapCountRef = useRef(0);
+  const lastTapAtRef = useRef(0);
+
+  function handleBack(): void {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(tabs)" as Href);
+  }
+
+  function handleVersionTap(): void {
+    const now = Date.now();
+    if (now - lastTapAtRef.current > APP_CONFIG.DIAGNOSTICS_TAP_WINDOW_MS) {
+      tapCountRef.current = 0;
+    }
+    lastTapAtRef.current = now;
+    tapCountRef.current += 1;
+
+    if (tapCountRef.current >= APP_CONFIG.DIAGNOSTICS_TAP_COUNT) {
+      tapCountRef.current = 0;
+      setDiagnosticsOpen((prev) => !prev);
+    }
+  }
 
   return (
     <SafeAreaView style={global.container} edges={["top", "bottom"]}>
-      <ScrollView
-        contentContainerStyle={global.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={global.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={component.notifHeader}>
           <Pressable
-            onPress={() => router.back()}
+            onPress={handleBack}
             style={global.iconButton}
             accessibilityRole="button"
             accessibilityLabel="Kembali ke halaman sebelumnya"
@@ -61,34 +88,54 @@ export default function NotificationsScreen(): React.JSX.Element {
             <Ionicons name="arrow-back" size={20} color={colors.ink} />
           </Pressable>
           <View style={component.notifHeaderTitleWrap}>
-            <Text style={component.notifHeaderTitle}>Pusat Notifikasi</Text>
+            <Text style={component.notifHeaderTitle}>Pengingat Ibadah</Text>
             <Text style={component.notifHeaderSubtitle}>
-              Pengingat lokal, registrasi token push, &amp; inspeksi deep linking
+              Atur pengingat waktu salat dan dzikir harian Anda
             </Text>
           </View>
         </View>
 
-        <PushTokenCard
-          expoPushToken={expoPushToken}
-          permissionStatus={permissionStatus}
-          isPhysicalDevice={isPhysicalDevice}
-          isLoading={isLoading}
-          isCopied={isCopied}
-          errorMessage={errorMessage}
-          onRegisterToken={registerPushToken}
-          onCopyToken={copyPushToken}
+        {errorMessage !== null && !diagnosticsOpen && (
+          <View style={[component.notifErrorBox, { marginBottom: 16 }]} accessibilityLiveRegion="polite">
+            <Text style={component.notifErrorText}>{errorMessage}</Text>
+          </View>
+        )}
+
+        <PrayerReminderCard
+          enabled={reminders.prayerEnabled}
+          onToggle={togglePrayerReminders}
         />
 
-        <LocalReminderCard
-          activeReminder={activeReminder}
-          isLoading={isLoading}
-          onTriggerInstant={triggerInstantNotification}
-          onScheduleDelayed={scheduleDelayedReminder}
-          onScheduleDaily={scheduleDailyDhikrReminder}
-          onCancelActive={cancelActiveReminder}
+        <DhikrReminderCard
+          morning={reminders.morning}
+          evening={reminders.evening}
+          onToggleSlot={toggleDhikrReminder}
+          onAdjustTime={adjustDhikrReminderTime}
         />
 
-        <LastNotificationCard lastNotification={lastNotification} />
+        {diagnosticsOpen && (
+          <PushDiagnosticsSection
+            expoPushToken={expoPushToken}
+            permissionStatus={permissionStatus}
+            isPhysicalDevice={isPhysicalDevice}
+            activeReminder={activeReminder}
+            lastNotification={lastNotification}
+            isLoading={isLoading}
+            isCopied={isCopied}
+            errorMessage={errorMessage}
+            onRegisterToken={registerPushToken}
+            onCopyToken={copyPushToken}
+            onTriggerInstant={triggerInstantNotification}
+            onScheduleDelayed={scheduleDelayedReminder}
+            onScheduleDaily={scheduleDailyDhikrReminder}
+            onCancelActive={cancelActiveReminder}
+            onClose={() => setDiagnosticsOpen(false)}
+          />
+        )}
+
+        <Pressable onPress={handleVersionTap} style={component.notifVersionFooter}>
+          <Text style={component.notifVersionText}>Tasbih Digital v{APP_CONFIG.VERSION}</Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );

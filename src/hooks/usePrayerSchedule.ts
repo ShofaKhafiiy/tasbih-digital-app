@@ -1,32 +1,48 @@
 /**
- * @file Hook pengelola state pengambilan jadwal salat harian dari prayerService.
+ * @file Hook pengelola state pengambilan jadwal salat harian adaptif GPS dari prayerService.
  * @layer Hooks
  */
 
 import { useEffect, useState } from "react";
 
-import { getPrayerSchedule } from "@/services/prayerService";
-import type { PrayerSchedule } from "@/types/prayer";
+import { PRAYER_CONFIG } from "@/constants/config";
+import { getAdaptivePrayerSchedule } from "@/services/prayerService";
+import type { PrayerLocationSource, PrayerSchedule } from "@/types/prayer";
+
+/** Nilai kembalian hook `usePrayerSchedule`. */
+export interface UsePrayerScheduleResult {
+  schedules: PrayerSchedule[];
+  source: PrayerLocationSource;
+  locationLabel: string;
+  loading: boolean;
+  error: string | null;
+}
 
 /**
- * Mengambil jadwal salat harian saat komponen dipasang dan mengekspos status loading/error.
+ * Mengambil jadwal salat harian adaptif (GPS jika tersedia, fallback kota default)
+ * saat komponen dipasang dan mengekspos status loading/error.
  *
- * @returns Objek berisi `schedules`, `loading`, dan `error`.
+ * @returns Objek berisi `schedules`, `source`, `locationLabel`, `loading`, dan `error`.
  */
-export function usePrayerSchedule() {
+export function usePrayerSchedule(): UsePrayerScheduleResult {
   const [schedules, setSchedules] = useState<PrayerSchedule[]>([]);
+  const [source, setSource] = useState<PrayerLocationSource>("default-city");
+  const [locationLabel, setLocationLabel] = useState<string>(PRAYER_CONFIG.DEFAULT_CITY);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
-    getPrayerSchedule()
+    getAdaptivePrayerSchedule()
       .then((result) => {
-        if (!cancelled) setSchedules(result);
+        if (cancelled) return;
+        setSchedules(result.schedules);
+        setSource(result.source);
+        setLocationLabel(result.locationLabel);
       })
       .catch((err) => {
-        console.error("[usePrayerSchedule.getPrayerSchedule]", err);
+        console.error("[usePrayerSchedule.getAdaptivePrayerSchedule]", err);
         if (!cancelled) setError("Jadwal Sholat tidak dapat dimuat");
       })
       .finally(() => {
@@ -38,5 +54,5 @@ export function usePrayerSchedule() {
     };
   }, []);
 
-  return { schedules, loading, error };
+  return { schedules, source, locationLabel, loading, error };
 }

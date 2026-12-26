@@ -44,6 +44,21 @@ export function makePrayerStyles(colors: AppColors) {
       color: colors.onPrimary,
       fontVariant: ["tabular-nums"],
     },
+    prayerLocationPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 3,
+      maxWidth: 132,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: borderRadius.full,
+      backgroundColor: "rgba(255, 255, 255, 0.14)",
+    },
+    prayerLocationText: {
+      fontFamily: fontFamily.medium,
+      fontSize: fontSize.micro,
+      color: colors.onPrimary,
+    },
     prayerTickerRow: {
       flexDirection: "row",
       alignItems: "center",

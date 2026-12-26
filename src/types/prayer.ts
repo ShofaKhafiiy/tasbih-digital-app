@@ -19,3 +19,19 @@ export interface NextPrayer {
   date: Date;
   isTomorrow: boolean;
 }
+
+/** Koordinat geografis untuk pengambilan jadwal salat berbasis GPS. */
+export interface PrayerCoordinates {
+  latitude: number;
+  longitude: number;
+}
+
+/** Sumber penentuan lokasi jadwal salat harian. */
+export type PrayerLocationSource = "gps" | "default-city";
+
+/** Hasil pemuatan jadwal salat lengkap dengan sumber dan label lokasi. */
+export interface PrayerScheduleResult {
+  schedules: PrayerSchedule[];
+  source: PrayerLocationSource;
+  locationLabel: string;
+}

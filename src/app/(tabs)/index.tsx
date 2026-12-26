@@ -18,6 +18,7 @@ import TodayRibbon from "@/components/home/TodayRibbon";
 import CompletionOverlay from "@/components/tasbih/CompletionOverlay";
 import { spacing } from "@/constants";
 import { useActiveSession } from "@/context/ActiveSessionContext";
+import { useAuth } from "@/context/AuthContext";
 import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -33,6 +34,7 @@ import { getTodaySessionStats } from "@/utils/sessionStats";
 export default function Home() {
     const { colors } = useTheme();
     const { global, component } = useAppStyles();
+    const { user } = useAuth();
     const { sessions } = useSessions();
     const { ambient3D } = useSettings();
     const { dhikr, count, target, completed, increment, undo, reset, selectDhikr, setTarget } =
@@ -42,11 +44,17 @@ export default function Home() {
     const ringSize = Math.max(160, Math.min(width - 108, 296));
     const [targetOpen, setTargetOpen] = useState(false);
 
-    const { schedules: prayerSchedules, loading: prayerLoading } = usePrayerSchedule();
+    const {
+        schedules: prayerSchedules,
+        source: prayerSource,
+        locationLabel: prayerLocationLabel,
+        loading: prayerLoading
+    } = usePrayerSchedule();
     usePrayerReminders(prayerSchedules, prayerLoading);
 
     const dateLabel = useMemo(() => formatHomeDate(), []);
     const todayStats = useMemo(() => getTodaySessionStats(sessions), [sessions]);
+    const displayName = user?.metadata.displayName?.trim() || user?.email?.split("@")[0] || null;
 
     function handleSelectDhikr(next: Dhikr) {
         if (next.id === dhikr.id) return true;
@@ -92,6 +100,13 @@ export default function Home() {
         reset();
     }
 
+    function handleInspectDhikr() {
+        router.push({
+            pathname: "/dzikir/[id]",
+            params: { id: dhikr.id }
+        });
+    }
+
     const statusLabel = completed
         ? "Target tercapai"
         : count > 0
@@ -109,7 +124,11 @@ export default function Home() {
                         <BrandMark size={40} />
                         <View style={global.brandText}>
                             <Text style={global.brandName}>Tasbih Digital</Text>
-                            <Text style={global.brandTagline}>{dateLabel}</Text>
+                            <Text style={global.brandTagline} numberOfLines={1}>
+                                {displayName
+                                    ? `Assalamu'alaikum, ${displayName} · ${dateLabel}`
+                                    : dateLabel}
+                            </Text>
                         </View>
                     </View>
                     <Pressable
@@ -122,7 +141,11 @@ export default function Home() {
                     </Pressable>
                 </View>
 
-                <PrayerTimesBar schedules={prayerSchedules} />
+                <PrayerTimesBar
+                    schedules={prayerSchedules}
+                    locationLabel={prayerLocationLabel}
+                    source={prayerSource}
+                />
 
                 <Pressable
                     onPress={() => router.push("/qibla")}
@@ -145,6 +168,7 @@ export default function Home() {
                     onIncrement={increment}
                     onUndo={undo}
                     onReset={handleReset}
+                    onInspectDhikr={handleInspectDhikr}
                 />
 
                 <View style={component.ctaRow}>

@@ -18,7 +18,14 @@ import { getDhikrById } from "@/utils/dhikr";
 export default function History() {
   const { colors } = useTheme();
   const { global, component } = useAppStyles();
-  const { sessions, clearSessions } = useSessions();
+  const { sessions, syncStatus, clearSessions } = useSessions();
+
+  const subtitleMap = {
+    synced: "Tersinkron ke akun cloud Anda",
+    syncing: "Menyinkronkan riwayat cloud...",
+    offline: "Tersimpan lokal · Menunggu koneksi",
+    idle: "Sesi yang sudah selesai",
+  } as const;
 
   function confirmClear() {
     Alert.alert(
@@ -41,7 +48,7 @@ export default function History() {
         contentContainerStyle={global.tabScrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Header subtitle="Sesi yang sudah selesai" />
+        <Header subtitle={subtitleMap[syncStatus]} />
 
         {sessions.length === 0 ? (
           <View style={{ alignItems: "center", marginTop: 32 }}>

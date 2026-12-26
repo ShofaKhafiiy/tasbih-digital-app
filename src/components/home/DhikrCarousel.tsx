@@ -1,5 +1,5 @@
 /**
- * @file Carousel horizontal pemilih bacaan dzikir dengan snap-to-item dan indikator titik.
+ * @file Carousel horizontal pemilih bacaan dzikir dengan indikator titik dan center-scroll saat dipilih.
  * @layer Components / Home
  */
 
@@ -21,8 +21,8 @@ interface DhikrCarouselProps {
 }
 
 /**
- * Menampilkan daftar pilihan dzikir dalam FlatList horizontal yang otomatis tersinkronisasi
- * dengan `selectedId`.
+ * Menampilkan daftar pilihan dzikir dalam FlatList horizontal yang otomatis menengahkan
+ * kartu yang dipilih tanpa menimpa pilihan saat pengguna menggulir daftar.
  */
 export default function DhikrCarousel({
   data,
@@ -93,24 +93,6 @@ export default function DhikrCarousel({
     [],
   );
 
-  const handleMomentumEnd = useCallback(
-    (offsetX: number) => {
-      const index = Math.round(offsetX / SNAP);
-      const next = data[Math.max(0, Math.min(data.length - 1, index))];
-      if (!next || next.id === selectedId) return;
-
-      const accepted = onSelect(next);
-      if (!accepted) {
-        listRef.current?.scrollToIndex({
-          index: selectedIndex,
-          animated: true,
-          viewPosition: 0.5,
-        });
-      }
-    },
-    [data, onSelect, selectedId, selectedIndex],
-  );
-
   return (
     <View>
       <FlatList
@@ -121,12 +103,13 @@ export default function DhikrCarousel({
         renderItem={renderItem}
         getItemLayout={getItemLayout}
         showsHorizontalScrollIndicator={false}
-        snapToInterval={SNAP}
-        decelerationRate="fast"
         contentContainerStyle={component.carouselContent}
-        onMomentumScrollEnd={(event) =>
-          handleMomentumEnd(event.nativeEvent.contentOffset.x)
-        }
+        onScrollToIndexFailed={(info) => {
+          listRef.current?.scrollToOffset({
+            offset: info.averageItemLength * info.index,
+            animated: true,
+          });
+        }}
       />
       <View style={component.dotsRow}>
         {data.map((item, index) => (

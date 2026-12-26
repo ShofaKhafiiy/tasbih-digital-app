@@ -4,7 +4,7 @@
  */
 
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
+import { type Href, router } from "expo-router";
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -33,6 +33,14 @@ export default function QiblaScreen(): React.JSX.Element {
   } = useDeviceLocation();
   const qibla = useQiblaCompass(location);
 
+  function handleBack(): void {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(tabs)" as Href);
+  }
+
   return (
     <SafeAreaView style={global.container} edges={["top", "bottom"]}>
       <ScrollView
@@ -41,7 +49,7 @@ export default function QiblaScreen(): React.JSX.Element {
       >
         <View style={component.qiblaHeader}>
           <Pressable
-            onPress={() => router.back()}
+            onPress={handleBack}
             style={global.iconButton}
             accessibilityRole="button"
             accessibilityLabel="Kembali ke beranda"

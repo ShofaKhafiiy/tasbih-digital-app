@@ -27,3 +27,17 @@ export interface TodaySessionStats {
   count: number;
   sessions: number;
 }
+
+/** Baris DTO tabel cloud `public.dhikr_sessions` pada Supabase. */
+export interface CloudSessionRow {
+  id: string;
+  user_id: string;
+  dhikr_id: string;
+  count: number;
+  target: number;
+  started_at: number;
+  finished_at: number;
+}
+
+/** Status sinkronisasi riwayat sesi dengan cloud Supabase. */
+export type SessionSyncStatus = "idle" | "syncing" | "synced" | "offline";

@@ -17,7 +17,6 @@ export interface SignUpPayload extends AuthCredentials {
 /** Metadata profil ringkas yang melekat pada akun pengguna Supabase. */
 export interface AuthUserMetadata {
   displayName?: string;
-  callsign?: string;
 }
 
 /** Representasi pengguna terautentikasi yang aman dikonsumsi oleh UI. */

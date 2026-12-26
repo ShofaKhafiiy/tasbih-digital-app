@@ -16,7 +16,7 @@ import Animated, {
 
 import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
-import type { PrayerSchedule } from "@/types/prayer";
+import type { PrayerLocationSource, PrayerSchedule } from "@/types/prayer";
 import { formatCountdown } from "@/utils/dateFormat";
 import { getNextPrayer } from "@/utils/prayerTime";
 
@@ -85,12 +85,18 @@ function MarqueeRow({ text }: { text: string }) {
 
 interface PrayerTimesBarProps {
   schedules: PrayerSchedule[];
+  locationLabel?: string;
+  source?: PrayerLocationSource;
 }
 
 /**
- * Menampilkan countdown menuju waktu salat terdekat dan ticker seluruh jadwal salat hari ini.
+ * Menampilkan countdown menuju waktu salat terdekat, sumber lokasi jadwal, dan ticker seluruh jadwal salat hari ini.
  */
-export default function PrayerTimesBar({ schedules }: PrayerTimesBarProps) {
+export default function PrayerTimesBar({
+  schedules,
+  locationLabel,
+  source = "default-city",
+}: PrayerTimesBarProps) {
   const { colors } = useTheme();
   const { component } = useAppStyles();
   const [now, setNow] = useState(() => Date.now());
@@ -122,6 +128,18 @@ export default function PrayerTimesBar({ schedules }: PrayerTimesBarProps) {
       <View style={component.prayerCountRow}>
         <Ionicons name="time-outline" size={13} color={colors.onPrimary} />
         <Text style={component.prayerCountLabel}>{countdownLabel}</Text>
+        {locationLabel ? (
+          <View style={component.prayerLocationPill}>
+            <Ionicons
+              name={source === "gps" ? "navigate-outline" : "location-outline"}
+              size={10}
+              color={colors.onPrimary}
+            />
+            <Text style={component.prayerLocationText} numberOfLines={1}>
+              {locationLabel}
+            </Text>
+          </View>
+        ) : null}
         <Text style={component.prayerCountValue}>
           {formatCountdown(next ? next.date.getTime() - now : 0)}
         </Text>

@@ -78,3 +78,65 @@ export async function getCurrentDeviceLocation(): Promise<DeviceLocationData | n
     return null;
   }
 }
+
+/**
+ * Mengambil koordinat GPS perangkat secara senyap hanya jika izin lokasi sudah diberikan.
+ * Tidak memunculkan dialog permintaan izin OS secara otomatis.
+ *
+ * @returns Data koordinat perangkat (`DeviceLocationData`), atau `null` jika belum diizinkan/gagal.
+ */
+export async function getCurrentDeviceLocationIfPermitted(): Promise<DeviceLocationData | null> {
+  try {
+    const existing = await Location.getForegroundPermissionsAsync();
+    if (existing.status !== Location.PermissionStatus.GRANTED) {
+      return null;
+    }
+
+    const lastKnown = await Location.getLastKnownPositionAsync();
+    if (lastKnown) {
+      const { latitude, longitude, accuracy } = lastKnown.coords;
+      if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+        return {
+          latitude,
+          longitude,
+          accuracy: typeof accuracy === "number" && Number.isFinite(accuracy) ? accuracy : null,
+          timestamp: lastKnown.timestamp ?? Date.now(),
+        };
+      }
+    }
+
+    return await getCurrentDeviceLocation();
+  } catch (error) {
+    console.warn("[locationService.getCurrentDeviceLocationIfPermitted]", error);
+    return null;
+  }
+}
+
+/**
+ * Melakukan reverse geocoding koordinat GPS menjadi nama kota/wilayah yang ringkas.
+ *
+ * @param latitude - Garis lintang perangkat.
+ * @param longitude - Garis bujur perangkat.
+ * @returns Nama kota/kabupaten/wilayah, atau `null` jika tidak tersedia.
+ */
+export async function reverseGeocodeCity(
+  latitude: number,
+  longitude: number,
+): Promise<string | null> {
+  try {
+    const places = await Location.reverseGeocodeAsync({ latitude, longitude });
+    const place = places[0];
+    if (!place) return null;
+
+    const candidates = [place.city, place.subregion, place.region];
+    for (const candidate of candidates) {
+      if (typeof candidate === "string" && candidate.trim().length > 0) {
+        return candidate.trim();
+      }
+    }
+    return null;
+  } catch (error) {
+    console.warn("[locationService.reverseGeocodeCity]", error);
+    return null;
+  }
+}

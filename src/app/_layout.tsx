@@ -18,7 +18,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 
 import SplashReveal from "@/components/brand/SplashReveal";
 import { ActiveSessionProvider, useActiveSession } from "@/context/ActiveSessionContext";
-import { AuthProvider } from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { SessionsProvider, useSessions } from "@/context/SessionsContext";
 import { SettingsProvider, useSettings } from "@/context/SettingsContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
@@ -60,11 +60,11 @@ export default function RootLayout() {
 }
 
 function AppShell({ fontsReady }: { fontsReady: boolean }) {
+    const { user } = useAuth();
     const { hydrated: settingsHydrated } = useSettings();
     const { hydrated: sessionsHydrated } = useSessions();
     const { hydrated: activeHydrated } = useActiveSession();
     const { isGuardBlocking } = useRouteGuard();
-    useNotificationListeners();
     const { colors, scheme } = useTheme();
     const { component } = useAppStyles();
 
@@ -72,6 +72,8 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
 
     const ready =
         fontsReady && settingsHydrated && sessionsHydrated && activeHydrated && !isGuardBlocking;
+
+    useNotificationListeners(ready && Boolean(user));
 
     useEffect(() => {
         if (!ready) return;
@@ -102,7 +104,7 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
                 <Stack.Screen name="dzikir/[id]" options={{ title: "Detail Dzikir" }} />
                 <Stack.Screen name="panduan" options={{ title: "Panduan" }} />
                 <Stack.Screen name="qibla" options={{ title: "Arah Kiblat" }} />
-                <Stack.Screen name="notifications" options={{ title: "Pusat Notifikasi" }} />
+                <Stack.Screen name="notifications" options={{ title: "Pengingat Ibadah" }} />
             </Stack>
             {isGuardBlocking && (
                 <View style={component.authLoadingShield}>
