@@ -10,6 +10,7 @@ import { makeNavigationStyles } from "./components/navigation";
 import { makeNotificationStyles } from "./components/notifications";
 import { makePrayerStyles } from "./components/prayer";
 import { makeQiblaStyles } from "./components/qibla";
+import { makeSalatStyles } from "./components/salat";
 import { makeScreenStyles } from "./components/screens";
 import { makeTargetSheetStyles } from "./components/targetSheet";
 import { makeTasbihStyles } from "./components/tasbih";
@@ -32,6 +33,7 @@ export function makeComponentStyles(colors: AppColors) {
     ...makeNavigationStyles(colors),
     ...makeNotificationStyles(colors),
     ...makeScreenStyles(colors),
+    ...makeSalatStyles(colors),
     ...makeUiStyles(colors),
   };
 }

@@ -25,12 +25,16 @@ import {
  * @param location - Data koordinat GPS perangkat saat ini, atau `null` jika belum tersedia.
  * @returns Status kompas, bearing Kiblat, sudut relatif jarum, dan indikator sejajar Kiblat.
  */
-export function useQiblaCompass(location: DeviceLocationData | null): QiblaState {
+export function useQiblaCompass(
+  location: DeviceLocationData | null,
+  active = true,
+): QiblaState {
   const [headingDeg, setHeadingDeg] = useState<number>(0);
   const [isSensorAvailable, setIsSensorAvailable] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!active) return;
     let isMounted = true;
     let unsubscribe: (() => void) | null = null;
 
@@ -82,7 +86,7 @@ export function useQiblaCompass(location: DeviceLocationData | null): QiblaState
       isMounted = false;
       unsubscribe?.();
     };
-  }, []);
+  }, [active]);
 
   const qiblaBearingDeg = useMemo<number | null>(() => {
     if (location === null) {

@@ -69,7 +69,7 @@ async function resolveDeviceLocationState(): Promise<ResolvedLocationState> {
  *
  * @returns Status lokasi, status izin, indikator loading, pesan error, dan `refreshLocation`.
  */
-export function useDeviceLocation(): UseDeviceLocationResult {
+export function useDeviceLocation(active = true): UseDeviceLocationResult {
   const [location, setLocation] = useState<DeviceLocationData | null>(null);
   const [permissionStatus, setPermissionStatus] =
     useState<LocationPermissionState>("undetermined");
@@ -108,6 +108,7 @@ export function useDeviceLocation(): UseDeviceLocationResult {
   }, [applyResolvedState]);
 
   useEffect(() => {
+    if (!active) return;
     isMountedRef.current = true;
     let cancelled = false;
 
@@ -132,7 +133,7 @@ export function useDeviceLocation(): UseDeviceLocationResult {
       cancelled = true;
       isMountedRef.current = false;
     };
-  }, [applyResolvedState]);
+  }, [active, applyResolvedState]);
 
   return {
     location,

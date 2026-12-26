@@ -34,7 +34,6 @@ export const componentSizes = {
   primaryButtonHeight: 52,
   targetInputHeight: 48,
   tabBarHeight: 64,
-  tabBarSpace: 108,
   minTouch: 48,
   rowHeight: 56,
 } as const;

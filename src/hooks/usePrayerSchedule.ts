@@ -24,7 +24,7 @@ export interface UsePrayerScheduleResult {
  *
  * @returns Objek berisi `schedules`, `source`, `locationLabel`, `loading`, dan `error`.
  */
-export function usePrayerSchedule(): UsePrayerScheduleResult {
+export function usePrayerSchedule(reloadKey = 0): UsePrayerScheduleResult {
   const [schedules, setSchedules] = useState<PrayerSchedule[]>([]);
   const [source, setSource] = useState<PrayerLocationSource>("default-city");
   const [locationLabel, setLocationLabel] = useState<string>(PRAYER_CONFIG.DEFAULT_CITY);
@@ -52,7 +52,7 @@ export function usePrayerSchedule(): UsePrayerScheduleResult {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   return { schedules, source, locationLabel, loading, error };
 }

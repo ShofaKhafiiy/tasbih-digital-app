@@ -38,7 +38,7 @@ export function makeGlobalStyles(colors: AppColors) {
       flexGrow: 1,
       paddingHorizontal: screenPadding.horizontal,
       paddingTop: screenPadding.top,
-      paddingBottom: componentSizes.tabBarSpace,
+      paddingBottom: componentSizes.tabBarHeight + spacing.xxxl,
     },
 
     // ── HEADER UTAMA ──

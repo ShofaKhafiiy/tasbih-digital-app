@@ -23,8 +23,7 @@ import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/context/ThemeContext";
 import { DHIKR_LIST } from "@/data/dhikr";
-import { usePrayerReminders } from "@/hooks/usePrayerReminders";
-import { usePrayerSchedule } from "@/hooks/usePrayerSchedule";
+import { usePrayerScheduleContext } from "@/context/PrayerScheduleContext";
 import { useAppStyles } from "@/styles";
 import type { Dhikr } from "@/types/dhikr";
 import { formatHomeDate } from "@/utils/dateFormat";
@@ -45,10 +44,8 @@ export default function Home() {
     const {
         schedules: prayerSchedules,
         source: prayerSource,
-        locationLabel: prayerLocationLabel,
-        loading: prayerLoading
-    } = usePrayerSchedule();
-    usePrayerReminders(prayerSchedules, prayerLoading);
+        locationLabel: prayerLocationLabel
+    } = usePrayerScheduleContext();
 
     const dateLabel = useMemo(() => formatHomeDate(), []);
     const todayStats = useMemo(() => getTodaySessionStats(sessions), [sessions]);
