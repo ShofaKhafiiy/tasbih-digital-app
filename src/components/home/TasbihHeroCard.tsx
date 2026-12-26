@@ -6,10 +6,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
-import BeadRing from "@/components/tasbih/BeadRing";
-import BeadRing3D from "@/components/tasbih/BeadRing3D";
+import CounterArea from "@/components/tasbih/CounterArea";
 import PatternBackground from "@/components/ui/PatternBackground";
-import { spacing } from "@/constants";
+import { BEAD_CONFIG } from "@/constants/config";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
 import type { Dhikr } from "@/types/dhikr";
@@ -19,7 +18,6 @@ interface TasbihHeroCardProps {
   count: number;
   target: number;
   completed: boolean;
-  ringSize: number;
   ambient3D: boolean;
   statusLabel: string;
   onIncrement: () => void;
@@ -34,7 +32,6 @@ export default function TasbihHeroCard({
   count,
   target,
   completed,
-  ringSize,
   ambient3D,
   statusLabel,
   onIncrement,
@@ -43,7 +40,7 @@ export default function TasbihHeroCard({
   onInspectDhikr,
 }: TasbihHeroCardProps) {
   const { colors } = useTheme();
-  const { global, component } = useAppStyles();
+  const { component } = useAppStyles();
 
   return (
     <View style={component.hero}>
@@ -85,48 +82,16 @@ export default function TasbihHeroCard({
       </Text>
       <Text style={component.heroName}>{dhikr.name}</Text>
 
-      <View
-        style={{
-          width: ringSize,
-          height: ringSize,
-          alignSelf: "center",
-          marginTop: spacing.md,
-        }}
-      >
-        <BeadRing3D size={ringSize} enabled={ambient3D} />
-        <BeadRing
-          size={ringSize}
-          count={count}
-          target={target}
-          onTap={onIncrement}
-          disabled={completed}
-        />
-      </View>
-
-      <Text style={component.ringHint}>
-        {completed
-          ? "Putaran selesai — mulai putaran baru atau lihat hasil."
-          : "Ketuk cincin untuk menghitung"}
-      </Text>
-
-      {count > 0 && !completed && (
-        <Pressable
-          onPress={onReset}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Reset hitungan"
-          style={{ alignSelf: "center", marginTop: spacing.md }}
-        >
-          <Text
-            style={[
-              global.sectionTitle,
-              { color: colors.danger, fontSize: 12 },
-            ]}
-          >
-            Reset
-          </Text>
-        </Pressable>
-      )}
+      <CounterArea
+        count={count}
+        target={target}
+        onTap={onIncrement}
+        onUndo={onUndo}
+        onReset={completed ? undefined : onReset}
+        ringMin={BEAD_CONFIG.HOME_RING_MIN}
+        ringMax={BEAD_CONFIG.HOME_RING_MAX}
+        ambient3D={ambient3D}
+      />
     </View>
   );
 }

@@ -1,68 +1,119 @@
 /**
- * @file Lapisan latar efek manik 3D ambient menggunakan React Three Fiber dan ErrorBoundary aman.
+ * @file Untaian manik 3D sebagai pengganti penuh cincin 2D saat ambient3D aktif, tanpa tilt atau spin.
  * @layer Components / Tasbih
  */
 
 "use no memo";
 /* eslint-disable react/no-unknown-property */
 
-import { Canvas, useFrame } from "@react-three/fiber/native";
+import { Canvas, useFrame, useThree } from "@react-three/fiber/native";
 import { useFocusEffect } from "expo-router";
-import type { ReactNode } from "react";
-import {
-  Component,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import type { MutableRefObject, ReactNode } from "react";
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import * as THREE from "three";
 
+import { BEAD_CONFIG } from "@/constants/config";
+import { duration } from "@/constants/motion";
 import { useTheme } from "@/context/ThemeContext";
+import {
+  BEAD_COUNT,
+  BEAD_STEP_RAD,
+  easeOutCubic,
+  getLitBeadCount,
+  getThreeBeadRadius,
+  getThreeRingRadius,
+} from "@/utils/beadString";
 
 interface BeadRing3DProps {
   size: number;
+  count: number;
+  target: number;
   enabled?: boolean;
+  onFirstFrame?: () => void;
 }
 
-function BeadsField({ gold, pearl }: { gold: string; pearl: string }) {
-  const group = useRef<THREE.Group>(null);
-  const goldColor = useMemo(() => new THREE.Color(gold), [gold]);
-  const pearlColor = useMemo(() => new THREE.Color(pearl), [pearl]);
+function BeadString({
+  size,
+  count,
+  firstFrameRef,
+  onFirstFrame,
+}: {
+  size: number;
+  count: number;
+  firstFrameRef: MutableRefObject<boolean>;
+  onFirstFrame?: () => void;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const invalidate = useThree((state) => state.invalidate);
+  const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
+  const reducedMotion = useReducedMotion();
+  const { colors } = useTheme();
 
-  const beads = useMemo(() => {
-    return Array.from({ length: 33 }, (_, index) => {
-      const angle = (index / 33) * Math.PI * 2;
-      return {
-        index,
-        position: [Math.cos(angle) * 1.45, Math.sin(angle) * 1.45, 0] as [
-          number,
-          number,
-          number,
-        ],
-      };
-    });
-  }, []);
+  const startMsRef = useRef<number | null>(null);
+  const fromRadRef = useRef(0);
+  const lastCountRef = useRef(count);
 
-  useFrame((state, delta) => {
-    if (!group.current) return;
-    group.current.rotation.z += delta * 0.08;
-    group.current.rotation.x =
-      0.18 + Math.sin(state.clock.elapsedTime * 0.4) * 0.05;
+  const ringRadius = getThreeRingRadius(camera.position.z, camera.fov);
+  const beadRadius = getThreeBeadRadius(camera.position.z, camera.fov, size);
+  const litCount = getLitBeadCount(count);
+
+  const slots = useMemo(
+    () =>
+      Array.from({ length: BEAD_COUNT }, (_, index) => {
+        const angle = index * BEAD_STEP_RAD - Math.PI / 2;
+        return {
+          index,
+          x: Math.cos(angle) * ringRadius,
+          y: Math.sin(angle) * ringRadius,
+          marker: index === 0,
+          lit: index < litCount,
+        };
+      }),
+    [litCount, ringRadius],
+  );
+
+  useEffect(() => {
+    const delta = count - lastCountRef.current;
+    lastCountRef.current = count;
+    if (delta === 0 || reducedMotion) return;
+    fromRadRef.current = delta > 0 ? -BEAD_STEP_RAD : BEAD_STEP_RAD;
+    startMsRef.current = performance.now();
+    invalidate();
+  }, [count, invalidate, reducedMotion]);
+
+  useFrame(() => {
+    if (!firstFrameRef.current) {
+      firstFrameRef.current = true;
+      onFirstFrame?.();
+    }
+    if (!groupRef.current) return;
+    let angle = 0;
+    if (startMsRef.current !== null) {
+      const t = Math.min(1, (performance.now() - startMsRef.current) / duration.base);
+      angle = fromRadRef.current * (1 - easeOutCubic(t));
+      if (t < 1) invalidate();
+      else startMsRef.current = null;
+    }
+    groupRef.current.rotation.z = angle;
   });
 
   return (
-    <group ref={group} rotation={[0.18, 0, 0]}>
-      {beads.map(({ index, position }) => (
-        <mesh key={index} position={position}>
-          <sphereGeometry args={[index === 0 ? 0.1 : 0.072, 18, 18]} />
+    <group ref={groupRef}>
+      {slots.map((slot) => (
+        <mesh key={slot.index} position={[slot.x, slot.y, 0]}>
+          <sphereGeometry
+            args={[
+              slot.marker ? beadRadius * BEAD_CONFIG.MARKER_SCALE : beadRadius,
+              14,
+              14,
+            ]}
+          />
           <meshStandardMaterial
-            color={index === 0 || index % 11 === 0 ? goldColor : pearlColor}
-            metalness={0.72}
-            roughness={0.32}
+            color={slot.marker || slot.lit ? colors.beadLit : colors.beadUnlit}
+            roughness={0.55}
+            metalness={0.08}
           />
         </mesh>
       ))}
@@ -70,13 +121,27 @@ function BeadsField({ gold, pearl }: { gold: string; pearl: string }) {
   );
 }
 
-function Scene({ gold, pearl }: { gold: string; pearl: string }) {
+function Scene({
+  size,
+  count,
+  firstFrameRef,
+  onFirstFrame,
+}: {
+  size: number;
+  count: number;
+  firstFrameRef: MutableRefObject<boolean>;
+  onFirstFrame?: () => void;
+}) {
   return (
     <>
-      <ambientLight intensity={0.65} />
-      <directionalLight position={[3, 4, 5]} intensity={1.5} />
-      <pointLight position={[-3, -2, 2]} intensity={2} color={gold} />
-      <BeadsField gold={gold} pearl={pearl} />
+      <ambientLight intensity={1.2} />
+      <directionalLight position={[1, 2, 4]} intensity={0.8} />
+      <BeadString
+        size={size}
+        count={count}
+        firstFrameRef={firstFrameRef}
+        onFirstFrame={onFirstFrame}
+      />
     </>
   );
 }
@@ -97,13 +162,17 @@ class SceneBoundary extends Component<
   }
 }
 
-/**
- * Merender cincin manik 3D berputar halus di belakang `BeadRing` (otomatis nonaktif di web atau saat dimatikan).
- */
-export default function BeadRing3D({ size, enabled = true }: BeadRing3DProps) {
-  const { colors } = useTheme();
+/** Merender 33 manik 3D dengan slot, warna, dan ukuran yang identik dengan cincin 2D. */
+export default function BeadRing3D({
+  size,
+  count,
+  target,
+  enabled = true,
+  onFirstFrame,
+}: BeadRing3DProps) {
   const [mounted, setMounted] = useState(false);
   const [focused, setFocused] = useState(true);
+  const firstFrameRef = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -124,24 +193,28 @@ export default function BeadRing3D({ size, enabled = true }: BeadRing3DProps) {
     };
   }, [enabled]);
 
-  if (!enabled || !mounted || Platform.OS === "web") return null;
+  if (!enabled || !mounted || Platform.OS === "web" || target <= 0) return null;
 
   return (
     <View
-      style={[
-        styles.layer,
-        { width: size, height: size, pointerEvents: "none" },
-      ]}
+      pointerEvents="none"
+      style={[styles.layer, { width: size, height: size }]}
     >
       <SceneBoundary>
         <Suspense fallback={null}>
           <Canvas
-            camera={{ position: [0, 0, 4.6], fov: 42 }}
-            frameloop={focused ? "always" : "never"}
+            flat
+            camera={{ position: [0, 0, BEAD_CONFIG.CAMERA_Z], fov: BEAD_CONFIG.CAMERA_FOV }}
+            frameloop={focused ? "demand" : "never"}
             gl={{ alpha: true, antialias: true }}
             style={styles.canvas}
           >
-            <Scene gold={colors.accent} pearl={colors.sage} />
+            <Scene
+              size={size}
+              count={count}
+              firstFrameRef={firstFrameRef}
+              onFirstFrame={onFirstFrame}
+            />
           </Canvas>
         </Suspense>
       </SceneBoundary>
@@ -152,7 +225,6 @@ export default function BeadRing3D({ size, enabled = true }: BeadRing3DProps) {
 const styles = StyleSheet.create({
   layer: {
     position: "absolute",
-    opacity: 0.42,
   },
   canvas: {
     flex: 1,

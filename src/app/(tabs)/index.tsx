@@ -6,7 +6,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import BrandMark from "@/components/brand/BrandMark";
@@ -40,8 +40,6 @@ export default function Home() {
     const { dhikr, count, target, completed, increment, undo, reset, selectDhikr, setTarget } =
         useActiveSession();
 
-    const { width } = useWindowDimensions();
-    const ringSize = Math.max(160, Math.min(width - 108, 296));
     const [targetOpen, setTargetOpen] = useState(false);
 
     const {
@@ -162,7 +160,6 @@ export default function Home() {
                     count={count}
                     target={target}
                     completed={completed}
-                    ringSize={ringSize}
                     ambient3D={ambient3D}
                     statusLabel={statusLabel}
                     onIncrement={increment}

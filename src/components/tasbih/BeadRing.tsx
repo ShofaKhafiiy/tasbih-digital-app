@@ -1,156 +1,100 @@
 /**
- * @file Cincin manik tasbih interaktif berbasis SVG + Reanimated dengan efek ripple dan animasi angka.
+ * @file Cincin manik tasbih presentasional berbasis SVG: 33 manik, penanda jam 12, dan busur progres.
  * @layer Components / Tasbih
  */
 
 import { useEffect, useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedProps,
-  useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSequence,
-  withSpring,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
-import Svg, { Circle } from "react-native-svg";
+import Svg, { Circle, G } from "react-native-svg";
 
-import { duration, fontFamily, fontSize, spring } from "@/constants";
+import { duration } from "@/constants/motion";
+import { BEAD_CONFIG } from "@/constants/config";
 import { useTheme } from "@/context/ThemeContext";
+import {
+  BEAD_COUNT,
+  getBeadProgress,
+  getBeadRadius,
+  getLitBeadCount,
+  getRingRadius,
+} from "@/utils/beadString";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const AnimatedG = Animated.createAnimatedComponent(G);
 
-const BEAD_COUNT = 33;
-
-const absoluteFill = {
-  position: "absolute" as const,
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-};
-
-/** Properti untuk komponen cincin manik interaktif `BeadRing`. */
+/** Properti komponen presentasional `BeadRing`. */
 export interface BeadRingProps {
   size: number;
   count: number;
   target: number;
-  onTap: () => void;
-  disabled?: boolean;
+  /** Offset rotasi untaian dalam derajat (0 saat duduk). */
+  rotation?: SharedValue<number>;
+  /** Disembunyikan setelah frame pertama 3D siap. */
+  hidden?: boolean;
 }
 
-/**
- * Menampilkan 33 manik melingkar beserta progres target dan penghitung ketukan di bagian tengah.
- */
+/** Menampilkan untaian 33 manik dan busur progres tanpa menangani ketukan. */
 export default function BeadRing({
   size,
   count,
   target,
-  onTap,
-  disabled = false,
+  rotation,
+  hidden = false,
 }: BeadRingProps) {
   const { colors } = useTheme();
   const reducedMotion = useReducedMotion();
-
   const center = size / 2;
-  const ringRadius = size * 0.37;
-  const beadRadius = Math.max(3.2, size * 0.021);
+  const ringRadius = getRingRadius(size);
+  const beadRadius = getBeadRadius(size);
   const strokeWidth = Math.max(2, size * 0.012);
   const circumference = 2 * Math.PI * ringRadius;
+  const progress = getBeadProgress(count, target);
+  const litCount = getLitBeadCount(count);
 
-  const progressValue = Math.min(1, target > 0 ? count / target : 0);
-  const litCount = Math.round(progressValue * BEAD_COUNT);
-
-  const progress = useSharedValue(progressValue);
-  const countScale = useSharedValue(1);
-  const ripple = useSharedValue(1);
+  const progressValue = useSharedValue(progress);
 
   useEffect(() => {
-    if (reducedMotion) {
-      progress.value = progressValue;
-      return;
-    }
-    progress.value = withTiming(progressValue, { duration: duration.base });
+    progressValue.value = reducedMotion
+      ? progress
+      : withTiming(progress, { duration: duration.base });
   }, [progress, progressValue, reducedMotion]);
 
-  useEffect(() => {
-    if (reducedMotion || count === 0) return;
-    countScale.value = withSequence(
-      withTiming(1.06, { duration: 80 }),
-      withSpring(1, spring.snap),
-    );
-    ripple.value = 0;
-    ripple.value = withTiming(1, { duration: 460 });
-  }, [count, countScale, reducedMotion, ripple]);
-
-  const animatedProgressProps = useAnimatedProps(() => ({
-    strokeDashoffset: circumference * (1 - progress.value),
+  const animatedArcProps = useAnimatedProps(() => ({
+    strokeDashoffset: circumference * (1 - progressValue.value),
   }));
 
-  const countStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: countScale.value }],
+  const animatedStringProps = useAnimatedProps(() => ({
+    transform: `rotate(${rotation?.value ?? 0} ${center} ${center})`,
   }));
 
-  const rippleStyle = useAnimatedStyle(() => ({
-    opacity: (1 - ripple.value) * 0.22,
-    transform: [{ scale: 0.92 + ripple.value * 0.16 }],
-  }));
+  const beads = useMemo(
+    () =>
+      Array.from({ length: BEAD_COUNT }, (_, index) => {
+        const angle = (index / BEAD_COUNT) * Math.PI * 2 - Math.PI / 2;
+        const isMarker = index === 0;
+        const isLit = index < litCount;
+        return {
+          index,
+          cx: center + ringRadius * Math.cos(angle),
+          cy: center + ringRadius * Math.sin(angle),
+          r: isMarker ? beadRadius * BEAD_CONFIG.MARKER_SCALE : beadRadius,
+          fill: isMarker || isLit ? colors.beadLit : colors.beadUnlit,
+          opacity: isLit || isMarker ? 1 : 0.9,
+        };
+      }),
+    [beadRadius, center, colors.beadLit, colors.beadUnlit, litCount, ringRadius],
+  );
 
-  const beads = useMemo(() => {
-    return Array.from({ length: BEAD_COUNT }, (_, index) => {
-      const angle = (index / BEAD_COUNT) * Math.PI * 2 - Math.PI / 2;
-      const x = center + ringRadius * Math.cos(angle);
-      const y = center + ringRadius * Math.sin(angle);
-      const isMarker = index === 0;
-      const isLit = count > 0 && index < litCount;
-      const isCurrent =
-        !disabled && count > 0 && index === litCount % BEAD_COUNT;
-
-      return (
-        <Circle
-          key={index}
-          cx={x}
-          cy={y}
-          r={isMarker ? beadRadius * 1.35 : beadRadius}
-          fill={
-            isMarker || isLit
-              ? colors.beadLit
-              : isCurrent
-                ? colors.accent
-                : colors.beadUnlit
-          }
-          opacity={isLit || isMarker ? 1 : 0.85}
-        />
-      );
-    });
-  }, [
-    center,
-    ringRadius,
-    beadRadius,
-    count,
-    litCount,
-    disabled,
-    colors.accent,
-    colors.beadLit,
-    colors.beadUnlit,
-  ]);
-
-  const countSize = Math.min(64, Math.round(size * 0.19));
+  if (hidden) return null;
 
   return (
-    <Pressable
-      onPress={onTap}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={`Hitung, ${count} dari ${target}`}
-      accessibilityHint="Ketuk untuk menambah hitungan"
-      style={({ pressed }) => [
-        styles.pressable,
-        { width: size, height: size },
-        pressed && !disabled && { opacity: 0.94 },
-      ]}
-    >
+    <View style={[styles.wrap, { width: size, height: size }]} accessibilityRole="none">
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Circle
           cx={center}
@@ -169,68 +113,29 @@ export default function BeadRing({
           strokeLinecap="round"
           fill="none"
           strokeDasharray={`${circumference} ${circumference}`}
-          animatedProps={animatedProgressProps}
+          animatedProps={animatedArcProps}
           transform={`rotate(-90 ${center} ${center})`}
         />
-        {beads}
+        <AnimatedG animatedProps={animatedStringProps}>
+          {beads.map((bead) => (
+            <Circle
+              key={bead.index}
+              cx={bead.cx}
+              cy={bead.cy}
+              r={bead.r}
+              fill={bead.fill}
+              opacity={bead.opacity}
+            />
+          ))}
+        </AnimatedG>
       </Svg>
-
-      {!reducedMotion && (
-        <Animated.View
-          style={[
-            styles.ripple,
-            { pointerEvents: "none" },
-            {
-              width: size * 0.72,
-              height: size * 0.72,
-              borderRadius: size,
-              borderColor: colors.accent,
-            },
-            rippleStyle,
-          ]}
-        />
-      )}
-
-      <View style={[styles.center, { pointerEvents: "none" }]}>
-        <Animated.Text
-          style={[
-            styles.count,
-            { color: colors.ink, fontSize: countSize },
-            countStyle,
-          ]}
-        >
-          {count}
-        </Animated.Text>
-        <Text style={[styles.target, { color: colors.muted }]}>
-          dari {target}
-        </Text>
-      </View>
-    </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  pressable: {
+  wrap: {
     alignItems: "center",
     justifyContent: "center",
-  },
-  center: {
-    ...absoluteFill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  count: {
-    fontFamily: fontFamily.display,
-    fontVariant: ["tabular-nums"],
-    textAlign: "center",
-  },
-  target: {
-    fontFamily: fontFamily.medium,
-    fontSize: fontSize.caption,
-    marginTop: 0,
-  },
-  ripple: {
-    position: "absolute",
-    borderWidth: 1.5,
   },
 });

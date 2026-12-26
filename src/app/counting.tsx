@@ -10,15 +10,14 @@ import {
   Alert,
   Pressable,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import BeadRing from "@/components/tasbih/BeadRing";
-import BeadRing3D from "@/components/tasbih/BeadRing3D";
+import CounterArea from "@/components/tasbih/CounterArea";
 import CompletionOverlay from "@/components/tasbih/CompletionOverlay";
 import { screenPadding, spacing } from "@/constants";
+import { BEAD_CONFIG } from "@/constants/config";
 import { useActiveSession } from "@/context/ActiveSessionContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -44,8 +43,6 @@ export default function Counting() {
     setTarget,
   } = useActiveSession();
 
-  const { width } = useWindowDimensions();
-  const ringSize = Math.max(160, Math.min(width - 96, 332));
   const initializedRef = useRef(false);
 
   useEffect(() => {
@@ -164,29 +161,17 @@ export default function Counting() {
           </Pressable>
         </View>
 
-        <View style={[global.ringArea, { flex: 1 }]}>
-          <View
-            style={{
-              width: ringSize,
-              height: ringSize,
-              alignSelf: "center",
-            }}
-          >
-            <BeadRing3D size={ringSize} enabled={ambient3D} />
-            <BeadRing
-              size={ringSize}
-              count={count}
-              target={target}
-              onTap={increment}
-              disabled={completed}
-            />
-          </View>
-          <Text style={component.ringHint}>
-            {completed
-              ? "Target tercapai. Lanjutkan atau selesaikan sesi."
-              : `Target ${target} kali — ketuk cincin untuk menghitung`}
-          </Text>
-        </View>
+        <CounterArea
+          count={count}
+          target={target}
+          onTap={increment}
+          onUndo={undo}
+          arabic={dhikr.arabic}
+          showPhrase
+          ringMin={BEAD_CONFIG.FOCUS_RING_MIN}
+          ringMax={BEAD_CONFIG.FOCUS_RING_MAX}
+          ambient3D={ambient3D}
+        />
 
         <View style={component.countingActions}>
           <Pressable

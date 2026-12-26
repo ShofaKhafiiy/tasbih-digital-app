@@ -52,13 +52,7 @@ export default function DzikirDetail() {
         <ScreenHeader title={dhikr.name} subtitle={dhikr.description} />
 
         <View style={{ alignItems: "center", paddingVertical: 12 }}>
-          <BeadRing
-            size={RING_SIZE}
-            count={0}
-            target={dhikr.target}
-            onTap={() => undefined}
-            disabled
-          />
+          <BeadRing size={RING_SIZE} count={0} target={dhikr.target} />
         </View>
 
         <Text style={component.detailName}>{dhikr.name}</Text>

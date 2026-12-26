@@ -40,6 +40,17 @@ export const AUTH_CONFIG = {
   MIN_PASSWORD_LENGTH: 6,
 } as const;
 
+/** Konfigurasi ukuran area manik, batas ukuran cincin, dan kamera 3D. */
+export const BEAD_CONFIG = {
+  HOME_RING_MIN: 168,
+  HOME_RING_MAX: 296,
+  FOCUS_RING_MIN: 200,
+  FOCUS_RING_MAX: 320,
+  CAMERA_Z: 4.6,
+  CAMERA_FOV: 42,
+  MARKER_SCALE: 1.35,
+} as const;
+
 /** Konfigurasi koordinat Ka'bah dan parameter sensor Kompas Kiblat. */
 export const QIBLA_CONFIG = {
   KAABA_LAT: 21.4225,
