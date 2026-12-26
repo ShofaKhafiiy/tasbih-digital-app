@@ -7,7 +7,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import Header from "@/components/ui/Header";
+import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useSessions } from "@/context/SessionsContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
@@ -48,7 +48,7 @@ export default function History() {
         contentContainerStyle={global.tabScrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Header subtitle={subtitleMap[syncStatus]} />
+        <ScreenHeader title="Riwayat" subtitle={subtitleMap[syncStatus]} />
 
         {sessions.length === 0 ? (
           <View style={{ alignItems: "center", marginTop: 32 }}>

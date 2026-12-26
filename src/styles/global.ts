@@ -60,7 +60,6 @@ export function makeGlobalStyles(colors: AppColors) {
       fontFamily: fontFamily.bold,
       fontSize: fontSize.body,
       color: colors.ink,
-      letterSpacing: 0.2,
     },
     brandTagline: {
       fontFamily: fontFamily.regular,
@@ -102,7 +101,6 @@ export function makeGlobalStyles(colors: AppColors) {
       fontFamily: fontFamily.display,
       fontSize: fontSize.h2,
       color: colors.ink,
-      letterSpacing: 0.2,
     },
     headerSubtitle: {
       fontFamily: fontFamily.regular,
@@ -168,7 +166,6 @@ export function makeGlobalStyles(colors: AppColors) {
       fontFamily: fontFamily.semibold,
       color: colors.onPrimary,
       fontSize: fontSize.body,
-      letterSpacing: 0.2,
     },
 
     // ── TOMBOL SEKUNDER ──
@@ -195,14 +192,11 @@ export function makeGlobalStyles(colors: AppColors) {
       fontFamily: fontFamily.semibold,
       fontSize: fontSize.bodySm,
       color: colors.inkSoft,
-      letterSpacing: 0.4,
     },
     sectionEyebrow: {
       fontFamily: fontFamily.medium,
       fontSize: fontSize.micro,
       color: colors.muted,
-      letterSpacing: 1.4,
-      textTransform: "uppercase",
     },
 
     // ── TARGET ROW LEGACY ──

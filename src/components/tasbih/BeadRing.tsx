@@ -227,7 +227,6 @@ const styles = StyleSheet.create({
   target: {
     fontFamily: fontFamily.medium,
     fontSize: fontSize.caption,
-    letterSpacing: 0.6,
     marginTop: 0,
   },
   ripple: {

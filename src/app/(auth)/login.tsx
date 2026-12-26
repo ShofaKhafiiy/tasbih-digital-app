@@ -8,7 +8,7 @@ import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AuthFormCard from "@/components/auth/AuthFormCard";
-import Header from "@/components/ui/Header";
+import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useAuth } from "@/context/AuthContext";
 import { useAppStyles } from "@/styles";
 import type { AuthFormMode } from "@/types";
@@ -98,7 +98,8 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Header
+          <ScreenHeader
+            title={mode === "signIn" ? "Selamat datang kembali" : "Buat akun baru"}
             subtitle={
               mode === "signIn"
                 ? "Masuk untuk menyimpan progres dzikir Anda"

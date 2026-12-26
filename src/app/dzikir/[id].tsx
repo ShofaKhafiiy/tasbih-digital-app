@@ -9,7 +9,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import BeadRing from "@/components/tasbih/BeadRing";
-import Header from "@/components/ui/Header";
+import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
 import { getDhikrById } from "@/utils/dhikr";
@@ -49,7 +49,7 @@ export default function DzikirDetail() {
         >
           <Ionicons name="arrow-back" size={20} color={colors.ink} />
         </Pressable>
-        <Header subtitle={dhikr.description} />
+        <ScreenHeader title={dhikr.name} subtitle={dhikr.description} />
 
         <View style={{ alignItems: "center", paddingVertical: 12 }}>
           <BeadRing

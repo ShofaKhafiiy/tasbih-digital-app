@@ -8,7 +8,7 @@ import { type Href, router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import Header from "@/components/ui/Header";
+import ScreenHeader from "@/components/ui/ScreenHeader";
 import { fontFamily, fontSize } from "@/constants";
 import { useTheme } from "@/context/ThemeContext";
 import { getGuideBySlug } from "@/data/guides";
@@ -45,7 +45,7 @@ export default function PanduanDetail() {
         >
           <Ionicons name="arrow-back" size={20} color={colors.ink} />
         </Pressable>
-        <Header subtitle={`Panduan / ${(slug ?? []).join("/")}`} />
+        <ScreenHeader title="Panduan" subtitle={`Panduan / ${(slug ?? []).join("/")}`} />
         <Text
           style={{
             fontFamily: fontFamily.regular,

@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import Header from "@/components/ui/Header";
+import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useAuth } from "@/context/AuthContext";
 import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
@@ -91,7 +91,7 @@ export default function Settings(): React.JSX.Element {
   return (
     <SafeAreaView style={global.container} edges={["top"]}>
       <ScrollView contentContainerStyle={global.tabScrollContent} showsVerticalScrollIndicator={false}>
-        <Header subtitle="Sesuaikan pengalaman Anda" />
+        <ScreenHeader title="Setelan" subtitle="Sesuaikan pengalaman Anda" />
 
         <Text style={global.sectionEyebrow}>Akun</Text>
         <View style={component.settingRow}>

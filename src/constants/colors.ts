@@ -1,5 +1,5 @@
 /**
- * @file Palet warna Modern Islamic Minimalism untuk tema terang dan gelap.
+ * @file Palet warna emerald dan emas untuk tema terang dan gelap.
  * @layer Constants
  */
 
@@ -25,58 +25,64 @@ export type AppColors = {
   beadLit: string;
   danger: string;
   success: string;
+  warning: string;
+  info: string;
   white: string;
   black: string;
 };
 
-/** Palet warna tema terang (warm parchment). */
+/** Palet warna tema terang (kertas hangat). */
 export const lightColors: AppColors = {
-  background: "#F7F1E7",
-  backgroundElevated: "#FBF8F2",
-  surface: "#FFFDF8",
-  surfaceMuted: "#F0E8DA",
-  ink: "#14211C",
-  inkSoft: "#4C5B54",
-  muted: "#8A9891",
-  primary: "#164A38",
-  primaryPressed: "#0F3A2C",
-  onPrimary: "#F7F1E7",
-  accent: "#C19A5B",
-  accentSoft: "#EADCC2",
-  sage: "#7C9788",
-  hairline: "rgba(20, 33, 28, 0.12)",
+  background: "#F5F2EA",
+  backgroundElevated: "#FFFEFA",
+  surface: "#FFFEFA",
+  surfaceMuted: "#ECE7DB",
+  ink: "#13201B",
+  inkSoft: "#3F5048",
+  muted: "#56665E",
+  primary: "#14573F",
+  primaryPressed: "#0F4331",
+  onPrimary: "#FFFFFF",
+  accent: "#7C5A14",
+  accentSoft: "#F0E4C6",
+  sage: "#6B8077",
+  hairline: "#DDD6C6",
   borderStrong: "#7A776B",
   overlay: "rgba(19,32,27,0.45)",
-  beadUnlit: "#CDBFAA",
-  beadLit: "#C19A5B",
-  danger: "#B5654F",
-  success: "#3F7A5E",
+  beadUnlit: "#D6CEBB",
+  beadLit: "#946A20",
+  danger: "#A23F2C",
+  success: "#1F6B4A",
+  warning: "#855600",
+  info: "#1F5C8B",
   white: "#FFFFFF",
   black: "#000000",
 };
 
-/** Palet warna tema gelap (emerald night). */
+/** Palet warna tema gelap (malam emerald). */
 export const darkColors: AppColors = {
-  background: "#0B1512",
-  backgroundElevated: "#0F1D18",
-  surface: "#12241D",
-  surfaceMuted: "#173029",
-  ink: "#EAF0EA",
-  inkSoft: "#A9B8B0",
-  muted: "#7E9188",
-  primary: "#2E7A5E",
-  primaryPressed: "#256951",
-  onPrimary: "#F2F7F3",
-  accent: "#D8B26A",
-  accentSoft: "#3A3221",
-  sage: "#7C9788",
-  hairline: "rgba(234, 240, 234, 0.12)",
+  background: "#0A1310",
+  backgroundElevated: "#13201B",
+  surface: "#13201B",
+  surfaceMuted: "#1C2E26",
+  ink: "#EDF3EF",
+  inkSoft: "#B9C8C0",
+  muted: "#93A89E",
+  primary: "#54B98F",
+  primaryPressed: "#47A37D",
+  onPrimary: "#04160F",
+  accent: "#E0B86A",
+  accentSoft: "#322B19",
+  sage: "#6B8077",
+  hairline: "#2A3F35",
   borderStrong: "#64796F",
-  overlay: "rgba(0, 0, 0, 0.55)",
-  beadUnlit: "#2A3A33",
-  beadLit: "#D8B26A",
-  danger: "#D98A76",
-  success: "#6DBB93",
+  overlay: "rgba(0,0,0,0.6)",
+  beadUnlit: "#3D574B",
+  beadLit: "#E0B86A",
+  danger: "#EC9A85",
+  success: "#7FCBA4",
+  warning: "#E8B864",
+  info: "#8CBBE4",
   white: "#FFFFFF",
   black: "#000000",
 };

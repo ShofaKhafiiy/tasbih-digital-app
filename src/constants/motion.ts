@@ -5,10 +5,11 @@
 
 /** Standar durasi transisi animasi dalam milidetik. */
 export const duration = {
-  fast: 140,
-  base: 220,
-  slow: 380,
-  reveal: 900,
+  fast: 100,
+  base: 160,
+  slow: 240,
+  reveal: 350,
+  splashFade: 220,
 } as const;
 
 /** Preset konfigurasi animasi spring Reanimated. */

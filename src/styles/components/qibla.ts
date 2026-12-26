@@ -183,8 +183,6 @@ export function makeQiblaStyles(colors: AppColors) {
       fontFamily: fontFamily.medium,
       fontSize: fontSize.micro,
       color: colors.muted,
-      textTransform: "uppercase",
-      letterSpacing: 0.6,
     },
     qiblaMetricValue: {
       fontFamily: fontFamily.bold,

@@ -35,8 +35,6 @@ export function makePrayerStyles(colors: AppColors) {
       fontFamily: fontFamily.medium,
       fontSize: fontSize.micro,
       color: colors.onPrimary,
-      letterSpacing: 0.8,
-      textTransform: "uppercase",
     },
     prayerCountValue: {
       fontFamily: fontFamily.semibold,

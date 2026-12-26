@@ -1,5 +1,5 @@
 /**
- * @file Token tipografi aplikasi (keluarga font, skala ukuran, line-height, dan ketebalan).
+ * @file Token tipografi aplikasi (keluarga font, skala ukuran, line-height, dan teks Arab).
  * @layer Constants
  */
 
@@ -15,29 +15,37 @@ export const fontFamily = {
 
 /** Skala ukuran huruf semantik. */
 export const fontSize = {
-  display: 64,
-  h1: 32,
-  h2: 24,
-  h3: 20,
+  display: 72,
+  h1: 28,
+  h2: 22,
+  h3: 18,
   body: 16,
   bodySm: 14,
   caption: 12,
-  micro: 10,
+  micro: 12,
 } as const;
 
 /** Tinggi baris (line-height) pasangan skala `fontSize`. */
 export const lineHeight = {
-  display: 68,
-  h1: 38,
-  h2: 30,
-  h3: 26,
+  display: 80,
+  h1: 34,
+  h2: 28,
+  h3: 24,
   body: 24,
-  bodySm: 21,
-  caption: 18,
-  micro: 14,
+  bodySm: 20,
+  caption: 16,
+  micro: 16,
 } as const;
 
-/** Bobot ketebalan huruf standar React Native. */
+/** Pasangan ukuran dan tinggi baris teks Arab (2× ukuran agar harakat tidak terpotong). */
+export const arabicText = {
+  chip: { fontSize: 22, lineHeight: 44 },
+  counter: { fontSize: 36, lineHeight: 72 },
+  detail: { fontSize: 40, lineHeight: 80 },
+  long: { fontSize: 28, lineHeight: 56 },
+} as const;
+
+/** Bobot ketebalan huruf standar React Native (dipertahankan untuk kompatibilitas token). */
 export const fontWeight = {
   normal: "400" as const,
   medium: "500" as const,

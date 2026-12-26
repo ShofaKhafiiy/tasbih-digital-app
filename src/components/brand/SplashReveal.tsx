@@ -220,7 +220,6 @@ const styles = StyleSheet.create({
   wordmark: {
     fontFamily: fontFamily.display,
     fontSize: 30,
-    letterSpacing: 0.2,
   },
   tagline: {
     fontFamily: fontFamily.regular,

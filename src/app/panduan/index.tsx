@@ -8,7 +8,7 @@ import { type Href, Link, router } from "expo-router";
 import { Pressable, ScrollView, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import Header from "@/components/ui/Header";
+import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useTheme } from "@/context/ThemeContext";
 import { GUIDES } from "@/data/guides";
 import { useAppStyles } from "@/styles";
@@ -40,7 +40,7 @@ export default function PanduanIndex() {
         >
           <Ionicons name="arrow-back" size={20} color={colors.ink} />
         </Pressable>
-        <Header subtitle="Panduan penggunaan" />
+        <ScreenHeader title="Panduan" subtitle="Panduan penggunaan" />
         {GUIDES.map((guide) => (
           <Link
             key={guide.slug}

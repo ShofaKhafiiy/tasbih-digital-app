@@ -55,7 +55,6 @@ export function makeTasbihStyles(colors: AppColors) {
       fontSize: fontSize.caption,
       color: colors.muted,
       marginTop: spacing.xs,
-      letterSpacing: 0.6,
     },
     ringHint: {
       fontFamily: fontFamily.regular,

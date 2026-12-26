@@ -13,6 +13,7 @@ import { makeQiblaStyles } from "./components/qibla";
 import { makeScreenStyles } from "./components/screens";
 import { makeTargetSheetStyles } from "./components/targetSheet";
 import { makeTasbihStyles } from "./components/tasbih";
+import { makeUiStyles } from "./components/ui";
 
 /**
  * Menggabungkan seluruh style komponen berdasarkan area fitur untuk tema aktif.
@@ -31,6 +32,7 @@ export function makeComponentStyles(colors: AppColors) {
     ...makeNavigationStyles(colors),
     ...makeNotificationStyles(colors),
     ...makeScreenStyles(colors),
+    ...makeUiStyles(colors),
   };
 }
 

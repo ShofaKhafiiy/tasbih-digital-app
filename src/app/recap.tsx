@@ -8,7 +8,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import Header from "@/components/ui/Header";
+import ScreenHeader from "@/components/ui/ScreenHeader";
 import { fontFamily } from "@/constants";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
@@ -43,7 +43,7 @@ export default function Recap() {
         contentContainerStyle={global.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Header subtitle="Ringkasan sesi" />
+        <ScreenHeader title="Hasil sesi" subtitle="Ringkasan sesi" onBack={() => router.back()} />
 
         <View style={{ alignItems: "center", paddingVertical: 24 }}>
           <View

@@ -56,8 +56,6 @@ export function makeHomeStyles(colors: AppColors) {
       fontFamily: fontFamily.medium,
       fontSize: fontSize.micro,
       color: colors.muted,
-      letterSpacing: 0.8,
-      textTransform: "uppercase",
     },
     heroActions: {
       flexDirection: "row",
@@ -86,8 +84,6 @@ export function makeHomeStyles(colors: AppColors) {
       fontFamily: fontFamily.medium,
       fontSize: fontSize.caption,
       color: colors.inkSoft,
-      letterSpacing: 2,
-      textTransform: "uppercase",
       textAlign: "center",
       marginTop: spacing.xs,
     },
@@ -195,8 +191,6 @@ export function makeHomeStyles(colors: AppColors) {
       fontFamily: fontFamily.medium,
       fontSize: fontSize.micro,
       color: colors.muted,
-      letterSpacing: 0.8,
-      textTransform: "uppercase",
     },
     ribbonDivider: {
       width: 1,
