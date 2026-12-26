@@ -19,6 +19,7 @@ export type AppColors = {
   accentSoft: string;
   sage: string;
   hairline: string;
+  borderStrong: string;
   overlay: string;
   beadUnlit: string;
   beadLit: string;
@@ -44,7 +45,8 @@ export const lightColors: AppColors = {
   accentSoft: "#EADCC2",
   sage: "#7C9788",
   hairline: "rgba(20, 33, 28, 0.12)",
-  overlay: "rgba(20, 33, 28, 0.45)",
+  borderStrong: "#7A776B",
+  overlay: "rgba(19,32,27,0.45)",
   beadUnlit: "#CDBFAA",
   beadLit: "#C19A5B",
   danger: "#B5654F",
@@ -69,6 +71,7 @@ export const darkColors: AppColors = {
   accentSoft: "#3A3221",
   sage: "#7C9788",
   hairline: "rgba(234, 240, 234, 0.12)",
+  borderStrong: "#64796F",
   overlay: "rgba(0, 0, 0, 0.55)",
   beadUnlit: "#2A3A33",
   beadLit: "#D8B26A",

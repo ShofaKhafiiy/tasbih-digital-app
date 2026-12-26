@@ -82,11 +82,11 @@ export default function Settings(): React.JSX.Element {
     ]);
   }
 
-  const switchColors = {
-    trackColor: { false: colors.hairline, true: colors.primary },
-    thumbColor: colors.surface,
-    ios_backgroundColor: colors.hairline,
-  };
+  const getSwitchColors = (value: boolean) => ({
+    trackColor: { false: colors.borderStrong, true: colors.primary },
+    thumbColor: value ? colors.onPrimary : colors.surface,
+    ios_backgroundColor: colors.borderStrong,
+  });
 
   return (
     <SafeAreaView style={global.container} edges={["top"]}>
@@ -149,7 +149,7 @@ export default function Settings(): React.JSX.Element {
             <Text style={component.settingLabel}>Getaran</Text>
             <Text style={component.settingHint}>Umpan balik halus setiap kali menghitung.</Text>
           </View>
-          <Switch value={hapticsEnabled} onValueChange={toggleHaptics} {...switchColors} />
+          <Switch value={hapticsEnabled} onValueChange={toggleHaptics} {...getSwitchColors(hapticsEnabled)} />
         </View>
 
         <Text style={[global.sectionEyebrow, { marginTop: 24 }]}>Hitungan</Text>
@@ -158,7 +158,7 @@ export default function Settings(): React.JSX.Element {
             <Text style={component.settingLabel}>Reset otomatis</Text>
             <Text style={component.settingHint}>Mulai putaran baru setelah target tercapai.</Text>
           </View>
-          <Switch value={autoReset} onValueChange={toggleAutoReset} {...switchColors} />
+          <Switch value={autoReset} onValueChange={toggleAutoReset} {...getSwitchColors(autoReset)} />
         </View>
         <View style={component.settingRow}>
           <View style={component.settingInfo}>
@@ -167,7 +167,7 @@ export default function Settings(): React.JSX.Element {
               Efek manik 3D halus di beranda. Matikan jika perangkat terasa berat.
             </Text>
           </View>
-          <Switch value={ambient3D} onValueChange={toggleAmbient3D} {...switchColors} />
+          <Switch value={ambient3D} onValueChange={toggleAmbient3D} {...getSwitchColors(ambient3D)} />
         </View>
 
         <Text style={[global.sectionEyebrow, { marginTop: 24 }]}>Notifikasi</Text>

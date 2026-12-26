@@ -77,7 +77,7 @@ export function makeHomeStyles(colors: AppColors) {
     heroArabic: {
       fontFamily: fontFamily.arabic,
       fontSize: 40,
-      lineHeight: 58,
+      lineHeight: 80,
       color: colors.ink,
       textAlign: "center",
       marginTop: spacing.md,
@@ -119,7 +119,7 @@ export function makeHomeStyles(colors: AppColors) {
     carouselArabic: {
       fontFamily: fontFamily.arabic,
       fontSize: 22,
-      lineHeight: 32,
+      lineHeight: 44,
       color: colors.ink,
       textAlign: "center",
     },

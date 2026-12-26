@@ -42,9 +42,9 @@ export default function PrayerReminderCard({
           onValueChange={(next) => {
             void onToggle(next);
           }}
-          trackColor={{ false: colors.hairline, true: colors.primary }}
-          thumbColor={colors.surface}
-          ios_backgroundColor={colors.hairline}
+          trackColor={{ false: colors.borderStrong, true: colors.primary }}
+          thumbColor={enabled ? colors.onPrimary : colors.surface}
+          ios_backgroundColor={colors.borderStrong}
           accessibilityLabel="Aktifkan pengingat waktu salat"
         />
       </View>

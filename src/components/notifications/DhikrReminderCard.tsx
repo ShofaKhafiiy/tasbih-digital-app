@@ -55,9 +55,9 @@ function DhikrSlotRow({
           onValueChange={(next) => {
             void onToggleSlot(slot, next);
           }}
-          trackColor={{ false: colors.hairline, true: colors.primary }}
-          thumbColor={colors.surface}
-          ios_backgroundColor={colors.hairline}
+          trackColor={{ false: colors.borderStrong, true: colors.primary }}
+          thumbColor={setting.enabled ? colors.onPrimary : colors.surface}
+          ios_backgroundColor={colors.borderStrong}
           accessibilityLabel={`Aktifkan ${label}`}
         />
       </View>

@@ -6,6 +6,7 @@
 import { StyleSheet } from "react-native";
 
 import {
+  absoluteFill,
   borderRadius,
   componentSizes,
   fontFamily,
@@ -76,16 +77,35 @@ export function makeQiblaStyles(colors: AppColors) {
       borderWidth: 3,
       backgroundColor: colors.surfaceMuted,
     },
+    qiblaCardinalLayer: {
+      ...absoluteFill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
     qiblaCardinalNorth: {
       position: "absolute",
       top: spacing.md,
       alignItems: "center",
     },
+    qiblaCardinalEast: {
+      position: "absolute",
+      right: spacing.md,
+      alignItems: "center",
+    },
+    qiblaCardinalSouth: {
+      position: "absolute",
+      bottom: spacing.md,
+      alignItems: "center",
+    },
+    qiblaCardinalWest: {
+      position: "absolute",
+      left: spacing.md,
+      alignItems: "center",
+    },
     qiblaCardinalLabel: {
-      fontFamily: fontFamily.bold,
+      fontFamily: fontFamily.semibold,
       fontSize: fontSize.caption,
       color: colors.muted,
-      letterSpacing: 1,
     },
     qiblaNeedleWrapper: {
       width: 44,

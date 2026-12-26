@@ -1,18 +1,11 @@
 /**
- * @file Banner jadwal salat harian lengkap dengan hitung mundur waktu salat berikutnya dan teks berjalan.
+ * @file Banner jadwal salat harian yang menampilkan hitung mundur salat berikutnya tanpa teks berjalan.
  * @layer Components / Home
  */
 
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
 
 import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
@@ -20,78 +13,13 @@ import type { PrayerLocationSource, PrayerSchedule } from "@/types/prayer";
 import { formatCountdown } from "@/utils/dateFormat";
 import { getNextPrayer } from "@/utils/prayerTime";
 
-function MarqueeRow({ text }: { text: string }) {
-  const { component } = useAppStyles();
-  const translateX = useSharedValue(0);
-  const [contentWidth, setContentWidth] = useState(0);
-  const [viewportWidth, setViewportWidth] = useState(0);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }],
-  }));
-
-  const isLooping = viewportWidth > 0 && contentWidth > viewportWidth;
-
-  useEffect(() => {
-    if (!isLooping) {
-      // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue memang mutabel
-      translateX.value = 0;
-      return;
-    }
-    // Kecepatan konstan ~40px/detik, minimal 12 detik per putaran.
-    const duration = Math.max(12000, contentWidth * 25);
-    translateX.value = withRepeat(
-      withTiming(-contentWidth, { duration, easing: Easing.linear }),
-      -1,
-      false,
-    );
-  }, [isLooping, contentWidth, translateX]);
-
-  return (
-    <View
-      style={styles.tickerViewport}
-      onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
-    >
-      {isLooping ? (
-        <Animated.View style={[component.prayerTickerRow, animatedStyle]}>
-          <View
-            style={component.prayerTickerCopy}
-            onLayout={(event) =>
-              setContentWidth(event.nativeEvent.layout.width)
-            }
-          >
-            <Text style={component.prayerTickerText} numberOfLines={1}>
-              {text}
-            </Text>
-          </View>
-          <View style={component.prayerTickerCopy}>
-            <Text style={component.prayerTickerText} numberOfLines={1}>
-              {text}
-            </Text>
-          </View>
-        </Animated.View>
-      ) : (
-        <Text
-          style={component.prayerTickerText}
-          numberOfLines={1}
-          onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)}
-        >
-          {text}
-        </Text>
-      )}
-    </View>
-  );
-}
-
 interface PrayerTimesBarProps {
   schedules: PrayerSchedule[];
   locationLabel?: string;
   source?: PrayerLocationSource;
 }
 
-/**
- * Menampilkan countdown menuju waktu salat terdekat, sumber lokasi jadwal, dan ticker seluruh jadwal salat hari ini.
- */
+/** Menampilkan countdown menuju waktu salat terdekat dan sumber lokasi jadwal. */
 export default function PrayerTimesBar({
   schedules,
   locationLabel,
@@ -108,17 +36,14 @@ export default function PrayerTimesBar({
 
   const next = useMemo(() => getNextPrayer(schedules, now), [schedules, now]);
 
-  if (schedules.length === 0) {
-    return null;
-  }
-
-  const tickerText = schedules
-    .map((schedule) => `${schedule.label} ${schedule.time}`)
-    .join("  •  ");
+  if (schedules.length === 0) return null;
 
   const countdownLabel = next?.isTomorrow
     ? "Menuju Subuh besok"
     : `Menuju ${next?.schedule.label ?? ""}`;
+  const summary = next
+    ? `${next.schedule.label} ${next.schedule.time}`
+    : "Jadwal belum tersedia";
 
   return (
     <View
@@ -144,13 +69,17 @@ export default function PrayerTimesBar({
           {formatCountdown(next ? next.date.getTime() - now : 0)}
         </Text>
       </View>
-      <MarqueeRow text={tickerText} />
+      <View style={styles.summaryRow}>
+        <Text style={component.prayerTickerText} numberOfLines={1}>
+          {summary}
+        </Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tickerViewport: {
-    overflow: "hidden",
+  summaryRow: {
+    paddingTop: 4,
   },
 });

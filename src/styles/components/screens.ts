@@ -172,7 +172,7 @@ export function makeScreenStyles(colors: AppColors) {
     detailArabic: {
       fontFamily: fontFamily.arabic,
       fontSize: 30,
-      lineHeight: 44,
+      lineHeight: 60,
       color: colors.inkSoft,
       textAlign: "center",
       marginTop: spacing.md,

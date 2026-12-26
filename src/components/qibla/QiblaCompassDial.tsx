@@ -83,8 +83,24 @@ export default function QiblaCompassDial({
             qibla.isAligned && component.qiblaDialRingAligned,
           ]}
         >
-          <View style={component.qiblaCardinalNorth}>
-            <Text style={component.qiblaCardinalLabel}>U</Text>
+          <View
+            style={[
+              component.qiblaCardinalLayer,
+              { transform: [{ rotate: `${-qibla.headingDeg}deg` }] },
+            ]}
+          >
+            <View style={component.qiblaCardinalNorth}>
+              <Text style={component.qiblaCardinalLabel}>U</Text>
+            </View>
+            <View style={component.qiblaCardinalEast}>
+              <Text style={component.qiblaCardinalLabel}>T</Text>
+            </View>
+            <View style={component.qiblaCardinalSouth}>
+              <Text style={component.qiblaCardinalLabel}>S</Text>
+            </View>
+            <View style={component.qiblaCardinalWest}>
+              <Text style={component.qiblaCardinalLabel}>B</Text>
+            </View>
           </View>
 
           <View

@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   bismillah: {
     fontFamily: fontFamily.arabic,
     fontSize: 22,
-    lineHeight: 32,
+    lineHeight: 44,
   },
   wordmark: {
     fontFamily: fontFamily.display,

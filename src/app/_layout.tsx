@@ -44,6 +44,8 @@ export default function RootLayout() {
         PlusJakartaSans_700Bold
     });
 
+    if (!fontsLoaded && !fontError) return null;
+
     return (
         <SettingsProvider>
             <ThemeProvider>
