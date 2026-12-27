@@ -1,30 +1,37 @@
 /**
- * @file Hook pengelola Pengingat Ibadah (salat & dzikir pagi/petang) serta diagnostik push token.
+ * @file Hook pengelola Pengingat Ibadah (salat & dzikir fleksibel) serta diagnostik push token.
  * @layer Hooks
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { NOTIFICATION_CONFIG } from "@/constants/config";
 import { useSettings } from "@/context/SettingsContext";
 import { cancelPrayerReminders, schedulePrayerReminders } from "@/services/prayerNotificationService";
 import {
-  cancelLocalReminderById, copyPushTokenToClipboard, ensureNotificationPermission,
-  getNotificationDeviceStatus, registerForPushNotificationsAsync, scheduleDailyDhikrSlotReminder,
+  cancelLocalReminderById,
+  cancelLocalReminderIds,
+  copyPushTokenToClipboard,
+  ensureNotificationPermission,
+  getNotificationDeviceStatus,
+  registerForPushNotificationsAsync,
+  scheduleFlexibleReminder,
   scheduleLocalReminder,
 } from "@/services/pushNotificationService";
 import type {
-  LocalReminderMode, NotificationCenterState, NotificationPermissionState, ScheduledLocalReminder,
+  LocalReminderMode,
+  NotificationCenterState,
+  NotificationPermissionState,
+  ScheduledLocalReminder,
 } from "@/types";
-import type { DhikrReminderSlot, ReminderSettings } from "@/types/settings";
-import { stepReminderTime } from "@/utils/notificationRouting";
+import type { FlexibleReminderSetting, ReminderSettings } from "@/types/settings";
 
 /** Nilai kembalian lengkap dari hook `useNotificationCenter`. */
 export interface UseNotificationCenterResult extends NotificationCenterState {
   reminders: ReminderSettings;
   togglePrayerReminders: (enabled: boolean) => Promise<void>;
-  toggleDhikrReminder: (slot: DhikrReminderSlot, enabled: boolean) => Promise<void>;
-  adjustDhikrReminderTime: (slot: DhikrReminderSlot, deltaMinutes: number) => void;
+  saveReminderItem: (item: FlexibleReminderSetting) => Promise<void>;
+  deleteReminderItem: (item: FlexibleReminderSetting) => Promise<void>;
+  toggleReminderItem: (item: FlexibleReminderSetting, enabled: boolean) => Promise<void>;
   registerPushToken: () => Promise<void>;
   triggerInstantNotification: () => Promise<void>;
   scheduleDelayedReminder: () => Promise<void>;
@@ -33,12 +40,9 @@ export interface UseNotificationCenterResult extends NotificationCenterState {
   copyPushToken: () => Promise<void>;
 }
 
-/**
- * Mengelola state Pengingat Ibadah dengan pembaruan UI optimis-instan, penjadwalan OS
- * ter-debounce, serta aksi diagnostik notifikasi untuk demo UAP.
- */
+/** Mengelola state Pengingat Ibadah dengan jadwal fleksibel dan aksi diagnostik. */
 export function useNotificationCenter(): UseNotificationCenterResult {
-  const { reminders, setPrayerRemindersEnabled, updateDhikrReminder } = useSettings();
+  const { reminders, setPrayerRemindersEnabled, upsertReminderItem, removeReminderItem } = useSettings();
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
   const [permissionStatus, setPermissionStatus] = useState<NotificationPermissionState>("undetermined");
   const [isPhysicalDevice, setIsPhysicalDevice] = useState<boolean>(false);
@@ -52,16 +56,12 @@ export function useNotificationCenter(): UseNotificationCenterResult {
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const remindersRef = useRef<ReminderSettings>(reminders);
   const prayerSeqRef = useRef<number>(0);
-  const slotSeqRef = useRef<Record<DhikrReminderSlot, number>>({ morning: 0, evening: 0 });
-  const debounceTimersRef = useRef<Record<DhikrReminderSlot, ReturnType<typeof setTimeout> | null>>({ morning: null, evening: null });
 
   useEffect(() => { remindersRef.current = reminders; }, [reminders]);
 
   useEffect(() => {
     isMountedRef.current = true;
     let cancelled = false;
-    const timers = debounceTimersRef.current;
-
     void getNotificationDeviceStatus().then((status) => {
       if (cancelled || !isMountedRef.current) return;
       setIsPhysicalDevice(status.isPhysicalDevice);
@@ -72,126 +72,12 @@ export function useNotificationCenter(): UseNotificationCenterResult {
         });
       }
     });
-
     return () => {
       cancelled = true;
       isMountedRef.current = false;
       if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
-      if (timers.morning !== null) clearTimeout(timers.morning);
-      if (timers.evening !== null) clearTimeout(timers.evening);
     };
   }, []);
-
-  const cancelSlotIdSafely = useCallback(async (id: string | null) => {
-    if (id === null) return;
-    try {
-      await cancelLocalReminderById(id);
-    } catch (error) {
-      console.warn("[useNotificationCenter.cancelSlotIdSafely]", error);
-    }
-  }, []);
-
-  const togglePrayerReminders = useCallback(
-    async (enabled: boolean): Promise<void> => {
-      const seq = ++prayerSeqRef.current;
-      setErrorMessage(null);
-      setPrayerRemindersEnabled(enabled);
-
-      if (!enabled) {
-        try {
-          await cancelPrayerReminders();
-        } catch (error) {
-          console.warn("[useNotificationCenter.togglePrayerReminders]", error);
-        }
-        return;
-      }
-
-      const status = await ensureNotificationPermission();
-      if (!isMountedRef.current || seq !== prayerSeqRef.current) return;
-      setPermissionStatus(status);
-
-      if (status !== "granted") {
-        setPrayerRemindersEnabled(false);
-        setErrorMessage("Izin notifikasi diperlukan untuk mengaktifkan pengingat waktu salat.");
-        return;
-      }
-
-      try {
-        await schedulePrayerReminders();
-      } catch (error) {
-        console.warn("[useNotificationCenter.togglePrayerReminders]", error);
-      }
-    },
-    [setPrayerRemindersEnabled],
-  );
-
-  const syncDhikrSlotWithOs = useCallback(
-    async (slot: DhikrReminderSlot, enabled: boolean, hour: number, minute: number, seq: number): Promise<void> => {
-      await cancelSlotIdSafely(remindersRef.current[slot].notificationId);
-      if (!enabled) {
-        if (isMountedRef.current && seq === slotSeqRef.current[slot]) {
-          updateDhikrReminder(slot, { notificationId: null });
-        }
-        return;
-      }
-
-      try {
-        const result = await scheduleDailyDhikrSlotReminder(slot, hour, minute);
-        if (!isMountedRef.current || seq !== slotSeqRef.current[slot]) {
-          await cancelSlotIdSafely(result.id);
-          return;
-        }
-        setPermissionStatus("granted");
-        updateDhikrReminder(slot, { notificationId: result.id });
-      } catch (error) {
-        console.error("[useNotificationCenter.syncDhikrSlotWithOs]", error);
-        if (!isMountedRef.current || seq !== slotSeqRef.current[slot]) return;
-        updateDhikrReminder(slot, { enabled: false, notificationId: null });
-        setErrorMessage(error instanceof Error ? error.message : "Gagal menjadwalkan pengingat dzikir.");
-      }
-    },
-    [cancelSlotIdSafely, updateDhikrReminder],
-  );
-
-  const toggleDhikrReminder = useCallback(
-    async (slot: DhikrReminderSlot, enabled: boolean): Promise<void> => {
-      const existingTimer = debounceTimersRef.current[slot];
-      if (existingTimer !== null) {
-        clearTimeout(existingTimer);
-        debounceTimersRef.current[slot] = null;
-      }
-
-      const seq = ++slotSeqRef.current[slot];
-      setErrorMessage(null);
-      const current = remindersRef.current[slot];
-      remindersRef.current = { ...remindersRef.current, [slot]: { ...current, enabled } };
-      updateDhikrReminder(slot, { enabled });
-
-      await syncDhikrSlotWithOs(slot, enabled, current.hour, current.minute, seq);
-    },
-    [syncDhikrSlotWithOs, updateDhikrReminder],
-  );
-
-  const adjustDhikrReminderTime = useCallback(
-    (slot: DhikrReminderSlot, deltaMinutes: number): void => {
-      setErrorMessage(null);
-      const current = remindersRef.current[slot];
-      const next = stepReminderTime(current.hour, current.minute, deltaMinutes);
-      remindersRef.current = { ...remindersRef.current, [slot]: { ...current, hour: next.hour, minute: next.minute } };
-      updateDhikrReminder(slot, { hour: next.hour, minute: next.minute });
-
-      if (!current.enabled) return;
-
-      const existingTimer = debounceTimersRef.current[slot];
-      if (existingTimer !== null) clearTimeout(existingTimer);
-      const seq = ++slotSeqRef.current[slot];
-      debounceTimersRef.current[slot] = setTimeout(() => {
-        debounceTimersRef.current[slot] = null;
-        void syncDhikrSlotWithOs(slot, true, next.hour, next.minute, seq);
-      }, NOTIFICATION_CONFIG.RESCHEDULE_DEBOUNCE_MS);
-    },
-    [syncDhikrSlotWithOs, updateDhikrReminder],
-  );
 
   const runGuardedAction = useCallback(async (action: () => Promise<void>): Promise<void> => {
     if (isBusyRef.current) return;
@@ -206,6 +92,55 @@ export function useNotificationCenter(): UseNotificationCenterResult {
     }
   }, []);
 
+  const togglePrayerReminders = useCallback(async (enabled: boolean): Promise<void> => {
+    const seq = ++prayerSeqRef.current;
+    setErrorMessage(null);
+    setPrayerRemindersEnabled(enabled);
+    if (!enabled) {
+      try { await cancelPrayerReminders(); } catch (error) { console.warn("[useNotificationCenter.togglePrayerReminders]", error); }
+      return;
+    }
+    const status = await ensureNotificationPermission();
+    if (!isMountedRef.current || seq !== prayerSeqRef.current) return;
+    setPermissionStatus(status);
+    if (status !== "granted") {
+      setPrayerRemindersEnabled(false);
+      setErrorMessage("Izin notifikasi diperlukan untuk mengaktifkan pengingat waktu salat.");
+      return;
+    }
+    try { await schedulePrayerReminders(); } catch (error) { console.warn("[useNotificationCenter.togglePrayerReminders]", error); }
+  }, [setPrayerRemindersEnabled]);
+
+  const saveReminderItem = useCallback(async (item: FlexibleReminderSetting): Promise<void> => {
+    await runGuardedAction(async () => {
+      await cancelLocalReminderIds(item.notificationIds);
+      let notificationIds: string[] = [];
+      if (item.enabled) {
+        try {
+          notificationIds = await scheduleFlexibleReminder(item);
+          if (isMountedRef.current) setPermissionStatus("granted");
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Gagal menjadwalkan pengingat dzikir.";
+          if (isMountedRef.current) setErrorMessage(message);
+          upsertReminderItem({ ...item, enabled: false, notificationIds: [] });
+          return;
+        }
+      }
+      upsertReminderItem({ ...item, notificationIds });
+    });
+  }, [runGuardedAction, upsertReminderItem]);
+
+  const deleteReminderItem = useCallback(async (item: FlexibleReminderSetting): Promise<void> => {
+    await runGuardedAction(async () => {
+      await cancelLocalReminderIds(item.notificationIds);
+      removeReminderItem(item.id);
+    });
+  }, [removeReminderItem, runGuardedAction]);
+
+  const toggleReminderItem = useCallback(async (item: FlexibleReminderSetting, enabled: boolean): Promise<void> => {
+    await saveReminderItem({ ...item, enabled });
+  }, [saveReminderItem]);
+
   const registerPushToken = useCallback(async (): Promise<void> => {
     await runGuardedAction(async () => {
       const result = await registerForPushNotificationsAsync();
@@ -217,22 +152,19 @@ export function useNotificationCenter(): UseNotificationCenterResult {
     });
   }, [runGuardedAction]);
 
-  const scheduleByMode = useCallback(
-    async (mode: LocalReminderMode): Promise<void> => {
-      await runGuardedAction(async () => {
-        try {
-          const reminder = await scheduleLocalReminder(mode);
-          if (!isMountedRef.current) return;
-          setPermissionStatus("granted");
-          if (mode !== "instant") setActiveReminder(reminder);
-        } catch (error) {
-          console.error("[useNotificationCenter.scheduleByMode]", error);
-          if (isMountedRef.current) setErrorMessage(error instanceof Error ? error.message : "Gagal menjadwalkan notifikasi.");
-        }
-      });
-    },
-    [runGuardedAction],
-  );
+  const scheduleByMode = useCallback(async (mode: LocalReminderMode): Promise<void> => {
+    await runGuardedAction(async () => {
+      try {
+        const reminder = await scheduleLocalReminder(mode);
+        if (!isMountedRef.current) return;
+        setPermissionStatus("granted");
+        if (mode !== "instant") setActiveReminder(reminder);
+      } catch (error) {
+        console.error("[useNotificationCenter.scheduleByMode]", error);
+        if (isMountedRef.current) setErrorMessage(error instanceof Error ? error.message : "Gagal menjadwalkan notifikasi.");
+      }
+    });
+  }, [runGuardedAction]);
 
   const cancelActiveReminder = useCallback(async (): Promise<void> => {
     if (activeReminder === null) return;
@@ -252,20 +184,15 @@ export function useNotificationCenter(): UseNotificationCenterResult {
     if (expoPushToken === null) return;
     const success = await copyPushTokenToClipboard(expoPushToken);
     if (!isMountedRef.current) return;
-    if (!success) {
-      setErrorMessage("Gagal menyalin ExponentPushToken ke clipboard.");
-      return;
-    }
+    if (!success) { setErrorMessage("Gagal menyalin ExponentPushToken ke clipboard."); return; }
     setIsCopied(true);
     if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => {
-      if (isMountedRef.current) setIsCopied(false);
-    }, NOTIFICATION_CONFIG.COPY_FEEDBACK_DURATION_MS);
+    copyTimerRef.current = setTimeout(() => { if (isMountedRef.current) setIsCopied(false); }, 2000);
   }, [expoPushToken]);
 
   return {
     reminders, expoPushToken, permissionStatus, isPhysicalDevice, activeReminder, isLoading,
-    errorMessage, isCopied, togglePrayerReminders, toggleDhikrReminder, adjustDhikrReminderTime,
+    errorMessage, isCopied, togglePrayerReminders, saveReminderItem, deleteReminderItem, toggleReminderItem,
     registerPushToken,
     triggerInstantNotification: () => scheduleByMode("instant"),
     scheduleDelayedReminder: () => scheduleByMode("delayed"),

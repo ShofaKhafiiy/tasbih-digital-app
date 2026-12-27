@@ -17,11 +17,26 @@ export interface DailyDhikrReminderSetting {
   notificationId: string | null;
 }
 
+/** Satu item pengingat dzikir fleksibel (jam bebas, hari dipilih, dzikir opsional). */
+export interface FlexibleReminderSetting {
+  id: string;
+  label: string;
+  hour: number;
+  minute: number;
+  /** Hari aktif: 1=Minggu ... 7=Sabtu (konvensi Expo Notifications). */
+  days: number[];
+  dhikrId: string | null;
+  enabled: boolean;
+  notificationIds: string[];
+}
+
 /** Preferensi seluruh pengingat ibadah yang disimpan secara lokal. */
 export interface ReminderSettings {
   prayerEnabled: boolean;
   morning: DailyDhikrReminderSetting;
   evening: DailyDhikrReminderSetting;
+  /** Item pengingat fleksibel; bila kosong akan dimigrasi dari morning/evening. */
+  items: FlexibleReminderSetting[];
 }
 
 /** Struktur lengkap preferensi aplikasi yang disimpan secara lokal. */

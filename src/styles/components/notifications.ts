@@ -171,5 +171,61 @@ export function makeNotificationStyles(colors: AppColors) {
       justifyContent: "space-between",
       marginBottom: spacing.md,
     },
+    reminderRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md,
+      paddingVertical: spacing.sm,
+    },
+    reminderEditor: {
+      gap: spacing.md,
+      paddingTop: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.hairline,
+    },
+    reminderInput: {
+      minHeight: componentSizes.targetInputHeight,
+      borderRadius: borderRadius.md,
+      borderWidth: 1,
+      borderColor: colors.hairline,
+      backgroundColor: colors.backgroundElevated,
+      paddingHorizontal: spacing.lg,
+      fontFamily: fontFamily.regular,
+      fontSize: fontSize.body,
+      color: colors.ink,
+    },
+    dayChips: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.sm,
+    },
+    dayChip: {
+      minHeight: componentSizes.minTouch,
+      minWidth: componentSizes.minTouch,
+      paddingHorizontal: spacing.md,
+      borderRadius: borderRadius.full,
+      borderWidth: 1,
+      borderColor: colors.hairline,
+      backgroundColor: colors.surfaceMuted,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    dayChipActive: {
+      backgroundColor: colors.surface,
+      borderColor: colors.primary,
+    },
+    dayChipLabel: {
+      fontFamily: fontFamily.medium,
+      fontSize: fontSize.caption,
+      color: colors.inkSoft,
+    },
+    dayChipLabelActive: {
+      color: colors.primary,
+      fontFamily: fontFamily.semibold,
+    },
+    reminderEditorActions: {
+      flexDirection: "row",
+      gap: spacing.md,
+    },
   });
 }

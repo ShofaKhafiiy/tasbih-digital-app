@@ -21,9 +21,10 @@ import type {
   ScheduledDailyDhikrResult,
   ScheduledLocalReminder,
 } from "@/types";
-import type { DhikrReminderSlot } from "@/types/settings";
+import type { DhikrReminderSlot, FlexibleReminderSetting } from "@/types/settings";
 import {
   buildDailyDhikrSlotContent,
+  buildFlexibleReminderContent,
   buildLocalReminderContent,
   getDefaultLocalReminderRoute,
 } from "@/utils/notificationRouting";
@@ -200,6 +201,50 @@ export async function scheduleDailyDhikrSlotReminder(
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, ...(channelId !== undefined ? { channelId } : {}) },
   });
   return { id, hour, minute };
+}
+
+/** Menjadwalkan satu pengingat fleksibel untuk semua hari terpilih. */
+export async function scheduleFlexibleReminder(
+  item: Pick<FlexibleReminderSetting, "id" | "label" | "hour" | "minute" | "days" | "dhikrId">,
+): Promise<string[]> {
+  await setupPushNotificationChannel();
+  const permissionStatus = await ensureNotificationPermission();
+  if (permissionStatus !== "granted") {
+    throw new Error("Izin notifikasi belum diberikan. Aktifkan izin terlebih dahulu.");
+  }
+  const channelId = Platform.OS === "android" ? NOTIFICATION_CONFIG.PUSH_CHANNEL_ID : undefined;
+  const content = buildFlexibleReminderContent(item);
+  const ids: string[] = [];
+  for (const weekday of item.days) {
+    const id = await Notifications.scheduleNotificationAsync({
+      content: {
+        title: content.title,
+        body: content.body,
+        sound: "default",
+        data: { screen: content.targetRoute, source: `flex-${item.id}` },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+        weekday,
+        hour: item.hour,
+        minute: item.minute,
+        ...(channelId !== undefined ? { channelId } : {}),
+      },
+    });
+    ids.push(id);
+  }
+  return ids;
+}
+
+/** Membatalkan beberapa notifikasi lokal terjadwal sekaligus. */
+export async function cancelLocalReminderIds(notificationIds: string[]): Promise<void> {
+  for (const id of notificationIds) {
+    try {
+      await Notifications.cancelScheduledNotificationAsync(id);
+    } catch (error) {
+      console.warn("[pushNotificationService.cancelLocalReminderIds]", error);
+    }
+  }
 }
 
 /** Menjadwalkan notifikasi lokal berdasarkan mode: `instant`, `delayed`, atau `daily`. */

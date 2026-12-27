@@ -38,8 +38,9 @@ export default function NotificationsScreen(): React.JSX.Element {
     errorMessage,
     isCopied,
     togglePrayerReminders,
-    toggleDhikrReminder,
-    adjustDhikrReminderTime,
+    saveReminderItem,
+    deleteReminderItem,
+    toggleReminderItem,
     registerPushToken,
     triggerInstantNotification,
     scheduleDelayedReminder,
@@ -107,10 +108,10 @@ export default function NotificationsScreen(): React.JSX.Element {
         />
 
         <DhikrReminderCard
-          morning={reminders.morning}
-          evening={reminders.evening}
-          onToggleSlot={toggleDhikrReminder}
-          onAdjustTime={adjustDhikrReminderTime}
+          items={reminders.items ?? []}
+          onSave={saveReminderItem}
+          onDelete={deleteReminderItem}
+          onToggle={toggleReminderItem}
         />
 
         {diagnosticsOpen && (

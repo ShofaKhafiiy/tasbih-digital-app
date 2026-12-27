@@ -213,3 +213,28 @@ export function buildDailyDhikrSlotContent(
     targetRoute: "/(tabs)",
   };
 }
+
+/** Membuat label hari ringkas dari daftar hari 1..7. */
+export function formatReminderDays(days: number[]): string {
+  const labels: Record<number, string> = { 1: "Min", 2: "Sen", 3: "Sel", 4: "Rab", 5: "Kam", 6: "Jum", 7: "Sab" };
+  const ordered = [2,3,4,5,6,7,1].filter((d) => days.includes(d));
+  if (ordered.length === 7) return "Setiap hari";
+  if (ordered.length === 0) return "Tidak ada hari";
+  return ordered.map((d) => labels[d]).join(", ");
+}
+
+/** Menyusun konten notifikasi untuk pengingat fleksibel. */
+export function buildFlexibleReminderContent(input: {
+  label: string;
+  hour: number;
+  minute: number;
+  dhikrId: string | null;
+}): { title: string; body: string; targetRoute: string } {
+  const clock = formatReminderClock(input.hour, input.minute);
+  const targetRoute = input.dhikrId ? `/dzikir/${input.dhikrId}` : "/(tabs)";
+  return {
+    title: input.label || "Pengingat dzikir",
+    body: `Waktunya dzikir (${clock}). Ketuk untuk mulai.`,
+    targetRoute,
+  };
+}
