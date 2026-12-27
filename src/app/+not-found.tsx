@@ -5,44 +5,23 @@
 
 import { Link } from "expo-router";
 import { Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { fontFamily } from "@/constants";
-import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
 
 /** Layar Not Found dengan tautan kembali ke Beranda. */
 export default function NotFound() {
-  const { colors } = useTheme();
-  const { global } = useAppStyles();
+  const { global, component } = useAppStyles();
 
   return (
-    <View
-      style={[
-        global.container,
-        { justifyContent: "center", alignItems: "center", padding: 24 },
-      ]}
-    >
-      <Text
-        style={{
-          fontFamily: fontFamily.display,
-          fontSize: 64,
-          color: colors.accent,
-        }}
-      >
-        404
-      </Text>
-      <Text style={global.headerSubtitle}>Halaman tidak ditemukan</Text>
-      <Link
-        href="/"
-        style={{
-          marginTop: 16,
-          fontFamily: fontFamily.semibold,
-          fontSize: 16,
-          color: colors.primary,
-        }}
-      >
-        Kembali ke Beranda
-      </Link>
-    </View>
+    <SafeAreaView style={global.container} edges={["top", "bottom"]}>
+      <View style={component.notFoundWrap}>
+        <Text style={component.notFoundCode}>404</Text>
+        <Text style={component.notFoundTitle}>Halaman tidak ditemukan</Text>
+        <Link href="/" style={component.notFoundLink}>
+          Kembali ke Beranda
+        </Link>
+      </View>
+    </SafeAreaView>
   );
 }

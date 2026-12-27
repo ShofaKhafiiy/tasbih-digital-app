@@ -54,6 +54,7 @@ export default function AuthFormCard({
 }: AuthFormCardProps) {
   const { colors } = useTheme();
   const { global, component } = useAppStyles();
+  const modeLabels: Record<AuthFormMode, string> = { signIn: "Masuk", signUp: "Daftar akun" };
 
   return (
     <View style={component.authCard}>
@@ -71,11 +72,11 @@ export default function AuthFormCard({
             >
               <Text
                 style={[
-                  component.segmentText,
-                  active && component.segmentTextActive,
+                  component.segmentLabel,
+                  active && component.segmentLabelActive,
                 ]}
               >
-                {option.label}
+                {modeLabels[option.value]}
               </Text>
             </Pressable>
           );

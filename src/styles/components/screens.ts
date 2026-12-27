@@ -56,37 +56,13 @@ export function makeScreenStyles(colors: AppColors) {
       color: colors.inkSoft,
     },
 
+    historyEmptyWrap: { alignItems: "center", marginTop: spacing.xxxl, gap: spacing.lg },
     historyEmpty: {
       fontFamily: fontFamily.regular,
       fontSize: fontSize.bodySm,
       lineHeight: lineHeight.bodySm,
       color: colors.muted,
       textAlign: "center",
-      marginTop: spacing.xxxl,
-    },
-    historyRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.lg,
-      paddingVertical: spacing.lg,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.hairline,
-    },
-    historyDot: {
-      width: 12,
-      height: 12,
-      borderRadius: 6,
-    },
-    historyName: {
-      fontFamily: fontFamily.semibold,
-      fontSize: fontSize.body,
-      color: colors.ink,
-    },
-    historyMeta: {
-      fontFamily: fontFamily.regular,
-      fontSize: fontSize.caption,
-      color: colors.muted,
-      marginTop: 2,
     },
 
     settingRow: {
@@ -133,30 +109,6 @@ export function makeScreenStyles(colors: AppColors) {
       borderWidth: 1,
       borderColor: colors.hairline,
     },
-    segmentText: {
-      fontFamily: fontFamily.medium,
-      fontSize: fontSize.caption,
-      color: colors.inkSoft,
-    },
-    segmentTextActive: {
-      fontFamily: fontFamily.semibold,
-      color: colors.ink,
-    },
-    dangerButton: {
-      alignSelf: "stretch",
-      minHeight: componentSizes.primaryButtonHeight,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: borderRadius.full,
-      borderWidth: 1,
-      borderColor: colors.danger,
-      marginTop: spacing.xl,
-    },
-    dangerText: {
-      fontFamily: fontFamily.semibold,
-      fontSize: fontSize.bodySm,
-      color: colors.danger,
-    },
 
     detailName: { fontFamily: fontFamily.display, fontSize: fontSize.h2, color: colors.ink, textAlign: "center", marginTop: spacing.xl },
     detailArabic: { fontFamily: fontFamily.arabic, fontSize: 30, lineHeight: 60, color: colors.inkSoft, textAlign: "center", marginTop: spacing.md },
@@ -171,9 +123,15 @@ export function makeScreenStyles(colors: AppColors) {
     inputPlaceholder: { color: colors.muted },
     inputArabic: { fontFamily: fontFamily.arabic, fontSize: fontSize.h3, lineHeight: 44, textAlign: "right", minHeight: 96 },
     sectionTitle: { fontFamily: fontFamily.semibold, fontSize: fontSize.bodySm, lineHeight: lineHeight.bodySm, color: colors.inkSoft, marginBottom: spacing.sm },
+    settingHintCenter: { fontFamily: fontFamily.regular, fontSize: fontSize.caption, lineHeight: lineHeight.caption, color: colors.muted, textAlign: "center", marginTop: spacing.lg },
     formGap: { height: spacing.xl },
     formGapLg: { height: spacing.xxxl },
     detailPreview: { alignItems: "center", paddingVertical: spacing.lg },
     detailActions: { marginTop: spacing.lg, gap: spacing.lg },
+    panduanBody: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.ink },
+    notFoundWrap: { flex: 1, justifyContent: "center", alignItems: "center", padding: spacing.xxl, gap: spacing.md },
+    notFoundCode: { fontFamily: fontFamily.display, fontSize: fontSize.display, lineHeight: lineHeight.display, color: colors.accent },
+    notFoundTitle: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.inkSoft, textAlign: "center" },
+    notFoundLink: { marginTop: spacing.md, fontFamily: fontFamily.semibold, fontSize: fontSize.body, color: colors.primary },
   });
 }
