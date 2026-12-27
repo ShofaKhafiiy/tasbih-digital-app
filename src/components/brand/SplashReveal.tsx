@@ -65,7 +65,10 @@ export default function SplashReveal({ onDone }: SplashRevealProps) {
       contentY.value = 0;
       scale.value = 1;
       const timer = setTimeout(onDone, REDUCED_HOLD_MS);
-      return () => clearTimeout(timer);
+      return () => {
+    clearTimeout(timer);
+    clearTimeout(fallbackTimer);
+};
     }
 
     ringProgress.value = withTiming(1, { duration: DRAW_DURATION_MS, easing: Easing.out(Easing.cubic) });
@@ -79,8 +82,15 @@ export default function SplashReveal({ onDone }: SplashRevealProps) {
         if (done) runOnJS(onDone)();
       });
     }, HOLD_MS);
+    // Fallback: pastikan splash disembunyikan maksimal 2 detik setelah HOLD_MS
+    const fallbackTimer = setTimeout(() => {
+      overlayOpacity.value = withTiming(0, { duration: duration.splashFade, easing: Easing.in(Easing.cubic) });
+    }, HOLD_MS + 2000);
 
-    return () => clearTimeout(timer);
+    return () => {
+    clearTimeout(timer);
+    clearTimeout(fallbackTimer);
+};
   }, [beadsOpacity, contentOpacity, contentY, onDone, overlayOpacity, reducedMotion, ringProgress, scale]);
 
   const ringProps = useAnimatedProps(() => ({
