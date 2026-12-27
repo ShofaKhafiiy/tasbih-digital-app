@@ -87,6 +87,9 @@ export const darkColors: AppColors = {
   black: "#000000",
 };
 
+/** Bayangan lembut khusus sheet pada tema terang. */
+export const sheetShadowLight = "0px -6px 20px rgba(19, 32, 27, 0.10)";
+
 /** Skema warna aktif yang didukung aplikasi. */
 export type ColorScheme = "light" | "dark";
 

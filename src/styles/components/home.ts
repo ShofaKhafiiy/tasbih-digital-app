@@ -1,216 +1,173 @@
 /**
- * @file Style komponen area Beranda (hero card, carousel dzikir, ribbon, dan tombol aksi).
+ * @file Style area Beranda (sapaan, strip salat berikutnya, chip dzikir, hero hitung, dan ringkasan harian).
  * @layer Styles
  */
 
 import { StyleSheet } from "react-native";
 
 import {
-  absoluteFill,
+  arabicText,
   borderRadius,
+  componentSizes,
   fontFamily,
   fontSize,
+  lineHeight,
+  maxContentWidth,
   spacing,
 } from "@/constants";
 import type { AppColors } from "@/constants/colors";
 
-/**
- * Menghasilkan kumpulan style untuk seluruh komponen pada tab Beranda.
- *
- * @param colors - Palet warna tema aktif (terang/gelap).
- * @returns Objek StyleSheet untuk komponen Beranda.
- */
+/** Menghasilkan kumpulan style untuk tab Beranda. */
 export function makeHomeStyles(colors: AppColors) {
   return StyleSheet.create({
-    // ── HERO BERANDA ──
-    hero: {
-      borderRadius: borderRadius.xxl,
-      borderWidth: 1,
-      borderColor: colors.hairline,
-      backgroundColor: colors.surface,
-      paddingHorizontal: spacing.xl,
-      paddingTop: spacing.lg,
-      paddingBottom: spacing.xl,
-      overflow: "hidden",
+    content: {
+      width: "100%",
+      maxWidth: maxContentWidth,
+      alignSelf: "center",
+      gap: spacing.xl,
     },
-    heroPattern: {
-      ...absoluteFill,
+    greeting: {
+      fontFamily: fontFamily.semibold,
+      fontSize: fontSize.h2,
+      lineHeight: lineHeight.h2,
+      color: colors.ink,
     },
-    heroTopRow: {
+    dateLine: {
+      fontFamily: fontFamily.regular,
+      fontSize: fontSize.bodySm,
+      lineHeight: lineHeight.bodySm,
+      color: colors.inkSoft,
+    },
+    nextPrayerStrip: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-    },
-    heroHintRow: {
-      flexDirection: "row",
-      alignItems: "center",
       gap: spacing.md,
-    },
-    heroPulseDot: {
-      width: 6,
-      height: 6,
-      borderRadius: 3,
-      backgroundColor: colors.accent,
-    },
-    heroHintText: {
-      fontFamily: fontFamily.medium,
-      fontSize: fontSize.micro,
-      color: colors.muted,
-    },
-    heroActions: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
-    },
-    heroUndo: {
-      width: 40,
-      height: 40,
-      borderRadius: borderRadius.full,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: 1,
-      borderColor: colors.hairline,
-      backgroundColor: colors.backgroundElevated,
-    },
-    heroArabic: {
-      fontFamily: fontFamily.arabic,
-      fontSize: 40,
-      lineHeight: 80,
-      color: colors.ink,
-      textAlign: "center",
-      marginTop: spacing.md,
-    },
-    heroName: {
-      fontFamily: fontFamily.medium,
-      fontSize: fontSize.caption,
-      color: colors.inkSoft,
-      textAlign: "center",
-      marginTop: spacing.xs,
-    },
-
-    // ── CAROUSEL DZIKIR ──
-    carouselWrap: {
-      marginTop: spacing.xl,
-    },
-    carouselContent: {
-      gap: spacing.md,
-      paddingHorizontal: spacing.xs,
-    },
-    carouselItem: {
-      width: 148,
-      minHeight: 96,
-      borderRadius: borderRadius.xl,
-      borderWidth: 1,
-      borderColor: colors.hairline,
+      minHeight: componentSizes.rowHeight,
       backgroundColor: colors.surface,
-      paddingHorizontal: spacing.lg,
-      paddingVertical: spacing.lg,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    carouselItemActive: {
-      backgroundColor: colors.surfaceMuted,
-      borderColor: colors.accent,
-    },
-    carouselArabic: {
-      fontFamily: fontFamily.arabic,
-      fontSize: 22,
-      lineHeight: 44,
-      color: colors.ink,
-      textAlign: "center",
-    },
-    carouselName: {
-      fontFamily: fontFamily.semibold,
-      fontSize: fontSize.caption,
-      color: colors.ink,
-      textAlign: "center",
-      marginTop: spacing.xs,
-    },
-    carouselMeta: {
-      fontFamily: fontFamily.regular,
-      fontSize: fontSize.micro,
-      color: colors.muted,
-      textAlign: "center",
-      marginTop: 2,
-    },
-    carouselPill: {
-      alignSelf: "center",
-      marginTop: spacing.sm,
-      paddingHorizontal: spacing.md,
-      paddingVertical: 2,
-      borderRadius: borderRadius.full,
-      backgroundColor: colors.accentSoft,
-    },
-    carouselPillText: {
-      fontFamily: fontFamily.semibold,
-      fontSize: fontSize.micro,
-      color: colors.ink,
-    },
-    dotsRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: spacing.sm,
-      marginTop: spacing.lg,
-    },
-    dot: {
-      width: 6,
-      height: 6,
-      borderRadius: 3,
-      backgroundColor: colors.hairline,
-    },
-    dotActive: {
-      width: 18,
-      backgroundColor: colors.accent,
-    },
-
-    // ── RIBBON STATISTIK ──
-    ribbon: {
-      flexDirection: "row",
-      alignItems: "center",
-      borderRadius: borderRadius.xl,
+      borderRadius: borderRadius.lg,
       borderWidth: 1,
       borderColor: colors.hairline,
-      backgroundColor: colors.surface,
-      paddingVertical: spacing.lg,
       paddingHorizontal: spacing.xl,
-      marginTop: spacing.xl,
+      paddingVertical: spacing.md,
     },
-    ribbonMetric: {
+    nextPrayerText: {
       flex: 1,
-      alignItems: "center",
-      gap: 2,
+      gap: spacing.sm,
     },
-    ribbonValue: {
+    nextPrayerLabel: {
+      fontFamily: fontFamily.regular,
+      fontSize: fontSize.caption,
+      lineHeight: lineHeight.caption,
+      color: colors.inkSoft,
+    },
+    nextPrayerValue: {
       fontFamily: fontFamily.semibold,
-      fontSize: fontSize.h3,
+      fontSize: fontSize.body,
+      lineHeight: lineHeight.body,
       color: colors.ink,
       fontVariant: ["tabular-nums"],
     },
-    ribbonLabel: {
+    chipList: {
+      marginTop: spacing.md,
+    },
+    chip: {
+      width: 168,
+      minHeight: 84,
+      borderRadius: borderRadius.lg,
+      borderWidth: 1,
+      borderColor: colors.hairline,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+    },
+    chipActive: {
+      backgroundColor: colors.surfaceMuted,
+      borderColor: colors.primary,
+    },
+    chipArabic: {
+      fontFamily: fontFamily.arabic,
+      ...arabicText.chip,
+      color: colors.ink,
+      textAlign: "center",
+    },
+    chipAll: {
+      width: 104,
+    },
+    chipAllLabel: {
+      fontFamily: fontFamily.semibold,
+      fontSize: fontSize.bodySm,
+      lineHeight: lineHeight.bodySm,
+      color: colors.primary,
+    },
+    hero: {
+      backgroundColor: colors.surface,
+      borderRadius: borderRadius.lg,
+      borderWidth: 1,
+      borderColor: colors.hairline,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.lg,
+      gap: spacing.sm,
+    },
+    heroArabic: {
+      fontFamily: fontFamily.arabic,
+      ...arabicText.detail,
+      color: colors.ink,
+      textAlign: "center",
+    },
+    heroName: {
       fontFamily: fontFamily.medium,
-      fontSize: fontSize.micro,
-      color: colors.muted,
+      fontSize: fontSize.bodySm,
+      lineHeight: lineHeight.bodySm,
+      color: colors.inkSoft,
+      textAlign: "center",
     },
-    ribbonDivider: {
-      width: 1,
-      height: 28,
-      backgroundColor: colors.hairline,
-    },
-
-    // ── CTA ROW ──
     ctaRow: {
       flexDirection: "row",
       alignItems: "center",
       gap: spacing.md,
-      marginTop: spacing.xl,
     },
     ctaPrimary: {
       flex: 1.5,
-      marginTop: 0,
     },
     ctaSecondary: {
       flex: 1,
+    },
+    ribbon: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      borderRadius: borderRadius.lg,
+      borderWidth: 1,
+      borderColor: colors.hairline,
+      paddingVertical: spacing.lg,
+      paddingHorizontal: spacing.xl,
+    },
+    ribbonMetric: {
+      flex: 1,
+      alignItems: "center",
+      gap: spacing.sm,
+    },
+    ribbonValue: {
+      fontFamily: fontFamily.semibold,
+      fontSize: fontSize.h3,
+      lineHeight: lineHeight.h3,
+      color: colors.ink,
+      fontVariant: ["tabular-nums"],
+    },
+    ribbonLabel: {
+      fontFamily: fontFamily.regular,
+      fontSize: fontSize.caption,
+      lineHeight: lineHeight.caption,
+      color: colors.muted,
+      textAlign: "center",
+    },
+    ribbonDivider: {
+      width: 1,
+      height: spacing.xxxl + spacing.md,
+      backgroundColor: colors.hairline,
     },
   });
 }

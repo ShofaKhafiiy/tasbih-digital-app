@@ -1,236 +1,201 @@
 /**
- * @file Halaman utama (Beranda) tempat berdzikir cepat, memilih dzikir, memantau jadwal salat, dan melihat statistik harian.
+ * @file Halaman Tasbih: sapaan, salat berikutnya, pilihan dzikir, penghitung fokus tunggal, dan ringkasan harian.
  * @layer App / Screens
  */
 
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
-import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { router, type Href } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Alert, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import BrandMark from "@/components/brand/BrandMark";
-import DhikrCarousel from "@/components/home/DhikrCarousel";
-import PrayerTimesBar from "@/components/home/PrayerTimesBar";
+import DhikrChipList from "@/components/home/DhikrChipList";
+import NextPrayerStrip from "@/components/home/NextPrayerStrip";
 import TargetSheet from "@/components/home/TargetSheet";
-import TasbihHeroCard from "@/components/home/TasbihHeroCard";
 import TodayRibbon from "@/components/home/TodayRibbon";
-import CompletionOverlay from "@/components/tasbih/CompletionOverlay";
-import { spacing } from "@/constants";
+import CompletionNotice, {
+  type CompletionSnapshot,
+} from "@/components/tasbih/CompletionNotice";
+import CounterArea from "@/components/tasbih/CounterArea";
+import Button from "@/components/ui/Button";
+import { BEAD_CONFIG } from "@/constants";
 import { useActiveSession } from "@/context/ActiveSessionContext";
 import { useAuth } from "@/context/AuthContext";
+import { usePrayerScheduleContext } from "@/context/PrayerScheduleContext";
 import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
-import { useTheme } from "@/context/ThemeContext";
 import { DHIKR_LIST } from "@/data/dhikr";
-import { usePrayerScheduleContext } from "@/context/PrayerScheduleContext";
 import { useAppStyles } from "@/styles";
 import type { Dhikr } from "@/types/dhikr";
 import { formatHomeDate } from "@/utils/dateFormat";
 import { getTodaySessionStats } from "@/utils/sessionStats";
 
-/** Layar Beranda yang merangkai jadwal salat, hero tasbih, pemilih dzikir, dan ringkasan hari ini. */
+/** Layar utama penghitungan tasbih dengan satu fokus interaksi. */
 export default function Home() {
-    const { colors } = useTheme();
-    const { global, component } = useAppStyles();
-    const { user } = useAuth();
-    const { sessions } = useSessions();
-    const { ambient3D } = useSettings();
-    const { dhikr, count, target, completed, increment, undo, reset, selectDhikr, setTarget } =
-        useActiveSession();
+  const { global, component } = useAppStyles();
+  const { user } = useAuth();
+  const { sessions } = useSessions();
+  const { ambient3D, autoReset } = useSettings();
+  const { schedules } = usePrayerScheduleContext();
+  const { dhikr, count, target, completed, increment, undo, reset, selectDhikr, setTarget } =
+    useActiveSession();
 
-    const [targetOpen, setTargetOpen] = useState(false);
+  const [targetOpen, setTargetOpen] = useState(false);
+  const [snapshot, setSnapshot] = useState<CompletionSnapshot | null>(null);
 
-    const {
-        schedules: prayerSchedules,
-        source: prayerSource,
-        locationLabel: prayerLocationLabel
-    } = usePrayerScheduleContext();
+  const dateLabel = useMemo(() => formatHomeDate(), []);
+  const todayStats = useMemo(() => getTodaySessionStats(sessions), [sessions]);
+  const displayName = user?.metadata.displayName?.trim() || user?.email?.split("@")[0] || null;
 
-    const dateLabel = useMemo(() => formatHomeDate(), []);
-    const todayStats = useMemo(() => getTodaySessionStats(sessions), [sessions]);
-    const displayName = user?.metadata.displayName?.trim() || user?.email?.split("@")[0] || null;
+  const prevCompletedRef = useRef(completed);
+  useEffect(() => {
+    const becameCompleted = completed && !prevCompletedRef.current;
+    prevCompletedRef.current = completed;
+    if (becameCompleted) {
+      // Snapshot is a one-time transition capture; safe to set on completion edge.
+      setSnapshot({ count, target, dhikrName: dhikr.name });
+    }
+  }, [completed, count, target, dhikr.name]);
 
-    function handleSelectDhikr(next: Dhikr) {
-        if (next.id === dhikr.id) return true;
+  const handleDismissNotice = useCallback(() => setSnapshot(null), []);
 
-        if (count > 0 && !completed) {
-            Alert.alert("Ganti dzikir?", `Hitungan ${count} untuk ${dhikr.name} akan direset.`, [
-                { text: "Batal", style: "cancel" },
-                {
-                    text: "Ganti",
-                    style: "destructive",
-                    onPress: () => selectDhikr(next.id)
+  function handleSelectDhikr(next: Dhikr) {
+    if (next.id === dhikr.id) return;
+
+    if (count > 0 && !completed) {
+      Alert.alert("Ganti dzikir?", `Hitungan ${count} akan direset.`, [
+        { text: "Batal", style: "cancel" },
+        { text: "Ganti", style: "destructive", onPress: () => selectDhikr(next.id) },
+      ]);
+      return;
+    }
+
+    selectDhikr(next.id);
+  }
+
+  function handleReset() {
+    if (count === 0) return;
+    Alert.alert("Reset hitungan?", "Hitungan saat ini akan dikembalikan ke 0.", [
+      { text: "Batal", style: "cancel" },
+      { text: "Reset", style: "destructive", onPress: reset },
+    ]);
+  }
+
+  function handleStartFocus() {
+    if (completed) reset();
+    setSnapshot(null);
+    router.push("/counting");
+  }
+
+  function handleNewRound() {
+    reset();
+    setSnapshot(null);
+  }
+
+  function handleViewResult() {
+    const result = snapshot ?? { count, target, dhikrName: dhikr.name };
+    router.push({
+      pathname: "/recap",
+      params: {
+        id: dhikr.id,
+        target: String(result.target),
+        count: String(result.count),
+      },
+    });
+    if (!autoReset) reset();
+    setSnapshot(null);
+  }
+
+  const arabicStyle = dhikr.arabic.length > 40 ? component.focusPhraseLong : component.heroArabic;
+
+  return (
+    <SafeAreaView style={global.container} edges={["top"]}>
+      <ScrollView
+        contentContainerStyle={global.tabScrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={component.content}>
+          <View>
+            <Text style={component.greeting} maxFontSizeMultiplier={1.3}>
+              {displayName ? `Assalamu'alaikum, ${displayName}` : "Assalamu'alaikum"}
+            </Text>
+            <Text style={component.dateLine} maxFontSizeMultiplier={1.3}>
+              {dateLabel}
+            </Text>
+          </View>
+
+          <NextPrayerStrip schedules={schedules} onPress={() => router.push("/salat" as Href)} />
+
+          <View>
+            <Text style={component.dateLine} maxFontSizeMultiplier={1.3}>
+              Pilih dzikir
+            </Text>
+            <DhikrChipList
+              items={DHIKR_LIST}
+              selectedId={dhikr.id}
+              onSelect={handleSelectDhikr}
+            />
+          </View>
+
+          <View style={component.hero}>
+            <Text style={arabicStyle} maxFontSizeMultiplier={1.3}>
+              {dhikr.arabic}
+            </Text>
+            <Text style={component.heroName} maxFontSizeMultiplier={1.3}>
+              {dhikr.name}
+            </Text>
+            <CounterArea
+              count={count}
+              target={target}
+              onTap={increment}
+              onUndo={undo}
+              onReset={completed ? undefined : handleReset}
+              ringMin={BEAD_CONFIG.HOME_RING_MIN}
+              ringMax={BEAD_CONFIG.HOME_RING_MAX}
+              ambient3D={ambient3D}
+            />
+          </View>
+
+          <View style={component.ctaRow}>
+            <View style={component.ctaPrimary}>
+              <Button
+                label={
+                  completed
+                    ? "Putaran Baru"
+                    : count > 0
+                      ? "Lanjut Fokus"
+                      : "Mulai Fokus"
                 }
-            ]);
-            return false;
-        }
+                onPress={handleStartFocus}
+              />
+            </View>
+            <View style={component.ctaSecondary}>
+              <Button
+                label="Target"
+                onPress={() => setTargetOpen(true)}
+                variant="secondary"
+                accessibilityLabel={`Atur target, saat ini ${target}`}
+              />
+            </View>
+          </View>
 
-        selectDhikr(next.id);
-        return true;
-    }
+          <TodayRibbon count={todayStats.count} sessions={todayStats.sessions} />
+        </View>
+      </ScrollView>
 
-    function handleReset() {
-        if (count === 0) return;
-        Alert.alert("Reset hitungan?", "Hitungan saat ini akan dikembalikan ke 0.", [
-            { text: "Batal", style: "cancel" },
-            { text: "Reset", style: "destructive", onPress: reset }
-        ]);
-    }
+      <CompletionNotice
+        mode={autoReset ? "banner" : "sheet"}
+        snapshot={snapshot}
+        onNewRound={handleNewRound}
+        onViewResult={handleViewResult}
+        onDismiss={handleDismissNotice}
+      />
 
-    function handleStartFocus() {
-        if (completed || count === 0) reset();
-        router.push("/counting");
-    }
-
-    function handleViewResult() {
-        router.push({
-            pathname: "/recap",
-            params: {
-                id: dhikr.id,
-                target: String(target),
-                count: String(count)
-            }
-        });
-        reset();
-    }
-
-    function handleInspectDhikr() {
-        router.push({
-            pathname: "/dzikir/[id]",
-            params: { id: dhikr.id }
-        });
-    }
-
-    const statusLabel = completed
-        ? "Target tercapai"
-        : count > 0
-          ? "Sedang menghitung"
-          : "Siap menghitung";
-
-    return (
-        <SafeAreaView style={global.container} edges={["top"]}>
-            <ScrollView
-                contentContainerStyle={global.tabScrollContent}
-                showsVerticalScrollIndicator={false}
-            >
-                <View style={global.appHeader}>
-                    <View style={global.brandRow}>
-                        <BrandMark size={40} />
-                        <View style={global.brandText}>
-                            <Text style={global.brandName}>Tasbih Digital</Text>
-                            <Text style={global.brandTagline} numberOfLines={1}>
-                                {displayName
-                                    ? `Assalamu'alaikum, ${displayName} · ${dateLabel}`
-                                    : dateLabel}
-                            </Text>
-                        </View>
-                    </View>
-                    <Pressable
-                        onPress={() => router.push("/settings")}
-                        style={global.iconButton}
-                        accessibilityRole="button"
-                        accessibilityLabel="Buka pengaturan"
-                    >
-                        <Ionicons name="settings-outline" size={20} color={colors.inkSoft} />
-                    </Pressable>
-                </View>
-
-                <PrayerTimesBar
-                    schedules={prayerSchedules}
-                    locationLabel={prayerLocationLabel}
-                    source={prayerSource}
-                />
-
-                <Pressable
-                    onPress={() => router.push("/qibla")}
-                    style={[global.ghostButton, { marginBottom: 12 }]}
-                    accessibilityRole="button"
-                    accessibilityLabel="Buka Kompas Arah Kiblat"
-                >
-                    <Ionicons name="compass-outline" size={18} color={colors.ink} />
-                    <Text style={global.ghostButtonText}>Arah Kiblat</Text>
-                </Pressable>
-
-                <TasbihHeroCard
-                    dhikr={dhikr}
-                    count={count}
-                    target={target}
-                    completed={completed}
-                    ambient3D={ambient3D}
-                    statusLabel={statusLabel}
-                    onIncrement={increment}
-                    onUndo={undo}
-                    onReset={handleReset}
-                    onInspectDhikr={handleInspectDhikr}
-                />
-
-                <View style={component.ctaRow}>
-                    <Pressable
-                        onPress={handleStartFocus}
-                        style={({ pressed }) => [
-                            global.primaryButton,
-                            component.ctaPrimary,
-                            pressed && global.primaryButtonPressed
-                        ]}
-                        accessibilityRole="button"
-                    >
-                        <Ionicons
-                            name={completed ? "refresh" : "play"}
-                            size={18}
-                            color={colors.onPrimary}
-                        />
-                        <Text style={global.primaryButtonText}>
-                            {completed
-                                ? "Putaran Baru"
-                                : count > 0
-                                  ? "Lanjut Fokus"
-                                  : "Mulai Fokus"}
-                        </Text>
-                    </Pressable>
-                    <Pressable
-                        onPress={() => setTargetOpen(true)}
-                        style={({ pressed }) => [
-                            global.ghostButton,
-                            component.ctaSecondary,
-                            pressed && { opacity: 0.8 }
-                        ]}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Atur target, saat ini ${target}`}
-                    >
-                        <Ionicons name="flag-outline" size={18} color={colors.ink} />
-                        <Text style={global.ghostButtonText}>Target</Text>
-                    </Pressable>
-                </View>
-
-                <View style={{ marginTop: spacing.xxl }}>
-                    <Text style={global.sectionEyebrow}>Pilih dzikir</Text>
-                    <View style={component.carouselWrap}>
-                        <DhikrCarousel
-                            data={DHIKR_LIST}
-                            selectedId={dhikr.id}
-                            onSelect={handleSelectDhikr}
-                        />
-                    </View>
-                </View>
-
-                <TodayRibbon count={todayStats.count} sessions={todayStats.sessions} />
-            </ScrollView>
-
-            <TargetSheet
-                visible={targetOpen}
-                target={target}
-                onClose={() => setTargetOpen(false)}
-                onApply={setTarget}
-            />
-
-            <CompletionOverlay
-                visible={completed}
-                dhikrName={dhikr.name}
-                target={target}
-                onClose={reset}
-                onViewResult={handleViewResult}
-            />
-        </SafeAreaView>
-    );
+      <TargetSheet
+        visible={targetOpen}
+        target={target}
+        onClose={() => setTargetOpen(false)}
+        onApply={setTarget}
+      />
+    </SafeAreaView>
+  );
 }
