@@ -19,6 +19,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 import SplashReveal from "@/components/brand/SplashReveal";
 import { ActiveSessionProvider, useActiveSession } from "@/context/ActiveSessionContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { CustomContentProvider, useCustomContent } from "@/context/CustomContentContext";
 import { SessionsProvider, useSessions } from "@/context/SessionsContext";
 import { SettingsProvider, useSettings } from "@/context/SettingsContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
@@ -51,9 +52,11 @@ export default function RootLayout() {
             <ThemeProvider>
                 <AuthProvider>
                     <SessionsProvider>
-                        <ActiveSessionProvider>
-                            <AppShell fontsReady={fontsLoaded || Boolean(fontError)} />
-                        </ActiveSessionProvider>
+                        <CustomContentProvider>
+                            <ActiveSessionProvider>
+                                <AppShell fontsReady={fontsLoaded || Boolean(fontError)} />
+                            </ActiveSessionProvider>
+                        </CustomContentProvider>
                     </SessionsProvider>
                 </AuthProvider>
             </ThemeProvider>
@@ -65,6 +68,7 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
     const { user } = useAuth();
     const { hydrated: settingsHydrated } = useSettings();
     const { hydrated: sessionsHydrated } = useSessions();
+    const { hydrated: customHydrated } = useCustomContent();
     const { hydrated: activeHydrated } = useActiveSession();
     const { isGuardBlocking } = useRouteGuard();
     const { colors, scheme } = useTheme();
@@ -73,7 +77,12 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
     const [showReveal, setShowReveal] = useState(true);
 
     const ready =
-        fontsReady && settingsHydrated && sessionsHydrated && activeHydrated && !isGuardBlocking;
+        fontsReady &&
+        settingsHydrated &&
+        sessionsHydrated &&
+        customHydrated &&
+        activeHydrated &&
+        !isGuardBlocking;
 
     useNotificationListeners(ready && Boolean(user));
 

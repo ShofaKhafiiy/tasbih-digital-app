@@ -23,7 +23,7 @@ import { useAuth } from "@/context/AuthContext";
 import { usePrayerScheduleContext } from "@/context/PrayerScheduleContext";
 import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
-import { DHIKR_LIST } from "@/data/dhikr";
+import { useCustomContent } from "@/context/CustomContentContext";
 import { useAppStyles } from "@/styles";
 import type { Dhikr } from "@/types/dhikr";
 import { formatHomeDate } from "@/utils/dateFormat";
@@ -36,6 +36,8 @@ export default function Home() {
   const { sessions } = useSessions();
   const { ambient3D, autoReset } = useSettings();
   const { schedules } = usePrayerScheduleContext();
+  const { allItems } = useCustomContent();
+  const dhikrItems = useMemo(() => allItems.filter((item) => item.kind === "dzikr"), [allItems]);
   const { dhikr, count, target, completed, increment, undo, reset, selectDhikr, setTarget } =
     useActiveSession();
 
@@ -130,7 +132,7 @@ export default function Home() {
               Pilih dzikir
             </Text>
             <DhikrChipList
-              items={DHIKR_LIST}
+              items={dhikrItems}
               selectedId={dhikr.id}
               onSelect={handleSelectDhikr}
             />

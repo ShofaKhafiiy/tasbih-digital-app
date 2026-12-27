@@ -12,7 +12,7 @@ import ScreenHeader from "@/components/ui/ScreenHeader";
 import { fontFamily } from "@/constants";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
-import { getDhikrById } from "@/utils/dhikr";
+import { useCustomContent } from "@/context/CustomContentContext";
 
 /** Layar ringkasan jumlah hitungan akhir terhadap target sesi. */
 export default function Recap() {
@@ -23,8 +23,9 @@ export default function Recap() {
   }>();
   const { colors } = useTheme();
   const { global, component } = useAppStyles();
+  const { getById } = useCustomContent();
 
-  const dhikr = getDhikrById(params.id);
+  const dhikr = getById(params.id);
   const target = Number(params.target) || dhikr.target;
   const count = Number(params.count) || 0;
   const done = count >= target;

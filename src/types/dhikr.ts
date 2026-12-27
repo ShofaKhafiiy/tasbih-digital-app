@@ -1,15 +1,21 @@
 /**
- * @file Kontrak tipe data untuk item dzikir.
+ * @file Kontrak tipe data item dzikir dan doa, termasuk konten buatan pengguna.
  * @layer Types
  */
 
-/** Representasi satu bacaan dzikir beserta target dan warna aksennya. */
+/** Kategori konten yang dapat dipilih untuk sesi dzikir/doa. */
+export type ContentKind = "dzikr" | "doa";
+
+/** Item dzikir atau doa bawaan maupun buatan pengguna. */
 export interface Dhikr {
   id: string;
   name: string;
   arabic: string;
   description: string;
   target: number;
-  color: string;
-  softColor: string;
+  kind: ContentKind;
+  source: "builtin" | "custom";
+  color?: string;
+  softColor?: string;
+  archived?: boolean;
 }

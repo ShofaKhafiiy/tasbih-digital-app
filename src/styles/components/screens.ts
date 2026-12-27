@@ -23,7 +23,6 @@ import type { AppColors } from "@/constants/colors";
  */
 export function makeScreenStyles(colors: AppColors) {
   return StyleSheet.create({
-    // ── INFO BANNER ──
     infoBanner: {
       flexDirection: "row",
       alignItems: "flex-start",
@@ -57,7 +56,6 @@ export function makeScreenStyles(colors: AppColors) {
       color: colors.inkSoft,
     },
 
-    // ── HISTORY ──
     historyEmpty: {
       fontFamily: fontFamily.regular,
       fontSize: fontSize.bodySm,
@@ -91,7 +89,6 @@ export function makeScreenStyles(colors: AppColors) {
       marginTop: 2,
     },
 
-    // ── SETTINGS ──
     settingRow: {
       flexDirection: "row",
       alignItems: "center",
@@ -161,46 +158,22 @@ export function makeScreenStyles(colors: AppColors) {
       color: colors.danger,
     },
 
-    // ── DETAIL DZIKIR ──
-    detailName: {
-      fontFamily: fontFamily.display,
-      fontSize: fontSize.h2,
-      color: colors.ink,
-      textAlign: "center",
-      marginTop: spacing.xl,
-    },
-    detailArabic: {
-      fontFamily: fontFamily.arabic,
-      fontSize: 30,
-      lineHeight: 60,
-      color: colors.inkSoft,
-      textAlign: "center",
-      marginTop: spacing.md,
-    },
-    detailDesc: {
-      fontFamily: fontFamily.regular,
-      fontSize: fontSize.bodySm,
-      lineHeight: lineHeight.bodySm,
-      color: colors.muted,
-      textAlign: "center",
-      marginTop: spacing.md,
-      marginBottom: spacing.md,
-    },
+    detailName: { fontFamily: fontFamily.display, fontSize: fontSize.h2, color: colors.ink, textAlign: "center", marginTop: spacing.xl },
+    detailArabic: { fontFamily: fontFamily.arabic, fontSize: 30, lineHeight: 60, color: colors.inkSoft, textAlign: "center", marginTop: spacing.md },
+    detailDesc: { fontFamily: fontFamily.regular, fontSize: fontSize.bodySm, lineHeight: lineHeight.bodySm, color: colors.muted, textAlign: "center", marginTop: spacing.md, marginBottom: spacing.md },
 
-    // ── PANDUAN ──
-    guideRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      minHeight: componentSizes.minTouch,
-      paddingVertical: spacing.xl,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.hairline,
-    },
-    guideTitle: {
-      fontFamily: fontFamily.medium,
-      fontSize: fontSize.body,
-      color: colors.ink,
-    },
+    guideRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: componentSizes.minTouch, paddingVertical: spacing.xl, borderBottomWidth: 1, borderBottomColor: colors.hairline },
+    guideTitle: { fontFamily: fontFamily.medium, fontSize: fontSize.body, color: colors.ink },
+
+    fieldLabel: { fontFamily: fontFamily.semibold, fontSize: fontSize.bodySm, lineHeight: lineHeight.bodySm, color: colors.inkSoft, marginBottom: spacing.sm },
+    inputRow: { minHeight: componentSizes.targetInputHeight, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, justifyContent: "center" },
+    input: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.ink, padding: 0 },
+    inputPlaceholder: { color: colors.muted },
+    inputArabic: { fontFamily: fontFamily.arabic, fontSize: fontSize.h3, lineHeight: 44, textAlign: "right", minHeight: 96 },
+    sectionTitle: { fontFamily: fontFamily.semibold, fontSize: fontSize.bodySm, lineHeight: lineHeight.bodySm, color: colors.inkSoft, marginBottom: spacing.sm },
+    formGap: { height: spacing.xl },
+    formGapLg: { height: spacing.xxxl },
+    detailPreview: { alignItems: "center", paddingVertical: spacing.lg },
+    detailActions: { marginTop: spacing.lg, gap: spacing.lg },
   });
 }

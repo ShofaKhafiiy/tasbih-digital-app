@@ -12,13 +12,14 @@ import { useSessions } from "@/context/SessionsContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
 import { formatSessionDate } from "@/utils/dateFormat";
-import { getDhikrById } from "@/utils/dhikr";
+import { useCustomContent } from "@/context/CustomContentContext";
 
 /** Layar daftar riwayat sesi dzikir yang tersimpan secara lokal. */
 export default function History() {
   const { colors } = useTheme();
   const { global, component } = useAppStyles();
   const { sessions, syncStatus, clearSessions } = useSessions();
+  const { getById } = useCustomContent();
 
   const subtitleMap = {
     synced: "Tersinkron ke akun cloud Anda",
@@ -64,14 +65,14 @@ export default function History() {
           </View>
         ) : (
           sessions.map((session) => {
-            const dhikr = getDhikrById(session.dhikrId);
+            const dhikr = getById(session.dhikrId);
 
             return (
               <View key={session.id} style={component.historyRow}>
                 <View
                   style={[
                     component.historyDot,
-                    { backgroundColor: dhikr.color },
+                    { backgroundColor: colors.primary },
                   ]}
                 />
                 <View style={{ flex: 1 }}>

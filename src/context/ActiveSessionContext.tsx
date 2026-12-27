@@ -18,13 +18,14 @@ import { SESSION_CONFIG, STORAGE_KEYS } from "@/constants/config";
 import { useAuth } from "@/context/AuthContext";
 import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
-import { DHIKR_LIST } from "@/data/dhikr";
 import { useTapCooldown } from "@/hooks/useTapCooldown";
 import { getStorageJson, setStorageJson } from "@/services/storageService";
 import type { Dhikr } from "@/types/dhikr";
 import type { ActiveSession } from "@/types/session";
 import { sanitizeActiveSession } from "@/utils/activeSession";
-import { clampTarget, getDhikrById } from "@/utils/dhikr";
+import { DHIKR_LIST } from "@/data/dhikr";
+import { clampTarget, mergeContent } from "@/utils/dhikr";
+import { useCustomContent } from "@/context/CustomContentContext";
 import { buildUserStorageKey } from "@/utils/sessionSync";
 
 interface ActiveSessionContextValue {
@@ -42,12 +43,10 @@ interface ActiveSessionContextValue {
   setTarget: (target: number) => void;
 }
 
-const defaultDhikr = DHIKR_LIST[0];
-
-function createDefaultActive(): ActiveSession {
+function createDefaultActive(defaultId: string, defaultTarget: number): ActiveSession {
   return {
-    dhikrId: defaultDhikr.id,
-    target: defaultDhikr.target,
+    dhikrId: defaultId,
+    target: defaultTarget,
     count: 0,
     startedAt: Date.now(),
     completed: false,
@@ -65,6 +64,7 @@ function triggerHaptic(task: Promise<void>) {
 /** Provider state sesi tasbih aktif beserta persistensi terisolasi per akun ke AsyncStorage. */
 export function ActiveSessionProvider({ children }: { children: ReactNode }) {
   const { user, isLoading: authLoading } = useAuth();
+  const { customItems, getById, hydrated: customHydrated } = useCustomContent();
   const userId = user?.id ?? null;
   const storageKey = buildUserStorageKey(STORAGE_KEYS.ACTIVE_SESSION, userId);
 
@@ -72,13 +72,17 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
   const { hapticsEnabled, autoReset } = useSettings();
   const canTap = useTapCooldown();
 
-  const [active, setActive] = useState<ActiveSession>(createDefaultActive);
+  const defaultItem = DHIKR_LIST[0];
+  const [active, setActive] = useState<ActiveSession>(() =>
+    createDefaultActive(defaultItem.id, defaultItem.target),
+  );
   const [hydrated, setHydrated] = useState(false);
   const sessionSavedRef = useRef(false);
   const loadedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || !customHydrated) return;
+    if (loadedKeyRef.current === storageKey) return;
     let alive = true;
 
     async function loadActive(): Promise<void> {
@@ -87,12 +91,14 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
         sessionSavedRef.current = false;
         await Promise.resolve();
         if (!alive) return;
-        setActive(createDefaultActive());
+        setActive(createDefaultActive(defaultItem.id, defaultItem.target));
         setHydrated(true);
         return;
       }
 
-      const parsed = await getStorageJson(storageKey, sanitizeActiveSession);
+      const parsed = await getStorageJson(storageKey, (raw) =>
+        sanitizeActiveSession(raw, customItems),
+      );
       if (!alive) return;
 
       loadedKeyRef.current = storageKey;
@@ -101,7 +107,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
         setActive(parsed);
       } else {
         sessionSavedRef.current = false;
-        setActive(createDefaultActive());
+        setActive(createDefaultActive(defaultItem.id, defaultItem.target));
       }
       setHydrated(true);
     }
@@ -110,7 +116,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [authLoading, storageKey, userId]);
+  }, [authLoading, customHydrated, customItems, defaultItem.id, defaultItem.target, storageKey, userId]);
 
   useEffect(() => {
     if (!hydrated || userId === null || loadedKeyRef.current !== storageKey) return;
@@ -120,7 +126,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [active, hydrated, storageKey, userId]);
 
-  const dhikr = getDhikrById(active.dhikrId);
+  const dhikr = getById(active.dhikrId);
 
   const increment = useCallback(() => {
     if (!canTap()) return;
@@ -133,10 +139,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
   }, [canTap, hapticsEnabled]);
 
   const undo = useCallback(() => {
-    setActive((prev) => {
-      if (prev.completed || prev.count === 0) return prev;
-      return { ...prev, count: prev.count - 1 };
-    });
+    setActive((prev) => (prev.completed || prev.count === 0 ? prev : { ...prev, count: prev.count - 1 }));
   }, []);
 
   const reset = useCallback(() => {
@@ -146,7 +149,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
 
   const selectDhikr = useCallback(
     (dhikrId: string) => {
-      const next = DHIKR_LIST.find((d) => d.id === dhikrId);
+      const next = mergeContent(customItems).find((d) => d.id === dhikrId);
       if (!next || next.id === active.dhikrId) return;
       if (hapticsEnabled) triggerHaptic(Haptics.selectionAsync());
       sessionSavedRef.current = false;
@@ -158,7 +161,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
         completed: false,
       });
     },
-    [active.dhikrId, hapticsEnabled],
+    [active.dhikrId, customItems, hapticsEnabled],
   );
 
   const setTarget = useCallback((value: number) => {
@@ -192,41 +195,16 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
       startedAt: active.startedAt,
       finishedAt: Date.now(),
     });
-    if (hapticsEnabled) {
-      triggerHaptic(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
-    }
+    if (hapticsEnabled) triggerHaptic(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
     if (autoReset) {
       const timer = setTimeout(reset, SESSION_CONFIG.AUTO_RESET_DELAY_MS);
       return () => clearTimeout(timer);
     }
-  }, [
-    active.completed,
-    active.count,
-    active.dhikrId,
-    active.target,
-    active.startedAt,
-    addSession,
-    hapticsEnabled,
-    autoReset,
-    reset,
-  ]);
+  }, [active.completed, active.count, active.dhikrId, active.target, active.startedAt, addSession, hapticsEnabled, autoReset, reset]);
 
   return (
     <ActiveSessionContext.Provider
-      value={{
-        hydrated,
-        dhikr,
-        count: active.count,
-        target: active.target,
-        completed: active.completed,
-        startedAt: active.startedAt,
-        increment,
-        undo,
-        reset,
-        finish,
-        selectDhikr,
-        setTarget,
-      }}
+      value={{ hydrated, dhikr, count: active.count, target: active.target, completed: active.completed, startedAt: active.startedAt, increment, undo, reset, finish, selectDhikr, setTarget }}
     >
       {children}
     </ActiveSessionContext.Provider>
