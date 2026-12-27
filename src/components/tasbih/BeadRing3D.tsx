@@ -75,6 +75,10 @@ function BeadString({
   );
 
   useEffect(() => {
+    invalidate();
+  }, [invalidate, litCount, ringRadius, beadRadius, colors.beadLit, colors.beadUnlit]);
+
+  useEffect(() => {
     const delta = count - lastCountRef.current;
     lastCountRef.current = count;
     if (delta === 0 || reducedMotion) return;
