@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "54810731483",
+    "project_id": "pppppp-425c1",
+    "storage_bucket": "pppppp-425c1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:54810731483:android:10d402c44ed97d4d48bdfe",
+        "android_client_info": {
+          "package_name": "com.usernameku.tasbihdigital"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCaliFqu4Mr8LmCexq9A6gU6VJYT7FSpN4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
