@@ -70,7 +70,9 @@ export default function BeadRing({
   }));
 
   const animatedStringProps = useAnimatedProps(() => ({
-    transform: `rotate(${rotation?.value ?? 0} ${center} ${center})`,
+    rotation: rotation?.value ?? 0,
+    originX: center,
+    originY: center,
   }));
 
   const beads = useMemo(

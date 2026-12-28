@@ -1,22 +1,21 @@
 /**
- * @file Layar autentikasi pengguna untuk masuk (Sign In) dan daftar akun baru (Sign Up).
+ * @file Layar autentikasi pengguna (Masuk / Daftar) dengan desain Untai.
  * @layer App / Screens
  */
 
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import AuthFormCard from "@/components/auth/AuthFormCard";
-import ScreenHeader from "@/components/ui/ScreenHeader";
+import { Necklace } from "@/components/untai/beads";
+import { Button, Field, T } from "@/components/untai/controls";
+import { palettes, UntaiTheme } from "@/components/untai/theme";
 import { useAuth } from "@/context/AuthContext";
-import { useAppStyles } from "@/styles";
 import type { AuthFormMode } from "@/types";
 import { validateAuthInput } from "@/utils/authValidation";
 
 /** Layar masuk dan pendaftaran akun terhubung dengan `AuthContext`. */
 export default function LoginScreen() {
-  const { global, component } = useAppStyles();
   const { signIn, signUp } = useAuth();
 
   const [mode, setMode] = useState<AuthFormMode>("signIn");
@@ -88,42 +87,73 @@ export default function LoginScreen() {
   }
 
   return (
-    <SafeAreaView style={global.container} edges={["top", "bottom"]}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={component.authScrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
+    <UntaiTheme period="subuh">
+      <SafeAreaView style={{ flex: 1, backgroundColor: palettes.subuh.bg }}>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <ScreenHeader
-            title={mode === "signIn" ? "Selamat datang kembali" : "Buat akun baru"}
-            subtitle={
-              mode === "signIn"
-                ? "Masuk untuk menyimpan progres dzikir Anda"
-                : "Buat akun baru untuk mulai menggunakan aplikasi"
-            }
-          />
-          <AuthFormCard
-            mode={mode}
-            email={email}
-            password={password}
-            displayName={displayName}
-            errorMessage={errorMessage}
-            infoMessage={infoMessage}
-            isSubmitting={isSubmitting}
-            onChangeMode={handleChangeMode}
-            onChangeEmail={setEmail}
-            onChangePassword={setPassword}
-            onChangeDisplayName={setDisplayName}
-            onSubmit={() => {
-              void handleSubmit();
-            }}
-          />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ padding: 24, gap: 14, flexGrow: 1 }}
+          >
+            <View style={{ alignItems: "center" }}>
+              <Necklace />
+            </View>
+            <T size={30} weight="black">
+              {mode === "signIn" ? "Assalamu'alaikum" : "Buat akun"}
+            </T>
+            <T muted>Masuk agar dzikir Anda tersimpan di semua perangkat.</T>
+            {mode === "signUp" && (
+              <Field
+                label="Nama tampilan (opsional)"
+                value={displayName}
+                onChangeText={setDisplayName}
+              />
+            )}
+            <Field
+              label="Email"
+              placeholder="nama@email.com"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+            />
+            <Field
+              label="Kata sandi"
+              placeholder="Minimal 6 karakter"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoCapitalize="none"
+            />
+            {errorMessage && (
+              <T color={palettes.subuh.danger} accessibilityRole="alert">
+                {errorMessage}
+              </T>
+            )}
+            {infoMessage && <T>{infoMessage}</T>}
+            <Button
+              label={mode === "signIn" ? "Masuk" : "Daftar"}
+              loading={isSubmitting}
+              onPress={() => void handleSubmit()}
+            />
+            <Button
+              variant="text"
+              disabled={isSubmitting}
+              label={
+                mode === "signIn"
+                  ? "Belum punya akun? Daftar"
+                  : "Sudah punya akun? Masuk"
+              }
+              onPress={() =>
+                handleChangeMode(mode === "signIn" ? "signUp" : "signIn")
+              }
+            />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </UntaiTheme>
   );
 }

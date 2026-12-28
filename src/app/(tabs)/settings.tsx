@@ -1,46 +1,40 @@
 /**
- * @file Layar tab Setelan untuk akun, tampilan, getaran, hitungan, notifikasi, panduan, dan data.
+ * @file Layar Setelan desain Untai: akun, getaran, reset otomatis, Manik 3D, warna waktu salat, dan lainnya.
  * @layer App / Screens
  */
 
 import { type Href, router } from "expo-router";
 import React, { useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { Alert, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import Button from "@/components/ui/Button";
-import { Group, Row } from "@/components/ui/Group";
-import ScreenHeader from "@/components/ui/ScreenHeader";
-import SwitchRow from "@/components/ui/SwitchRow";
+import { Button, Card, Header, Row, Segmented, T } from "@/components/untai/controls";
+import { useUntai } from "@/components/untai/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
-import { useAppStyles } from "@/styles";
 import type { ThemeMode } from "@/types/settings";
 
-const THEME_LABELS: Record<ThemeMode, string> = {
-  system: "Ikuti sistem",
-  light: "Terang",
-  dark: "Gelap",
-};
-
-const THEME_ORDER: ThemeMode[] = ["system", "light", "dark"];
-
-/** Layar pengaturan aplikasi yang ringkas. */
+/** Layar pengaturan aplikasi yang ringkas sesuai desain Untai. */
 export default function Settings(): React.JSX.Element {
-  const { global, component } = useAppStyles();
+  const p = useUntai();
   const { user, signOut } = useAuth();
   const { clearSessions } = useSessions();
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const { themeMode, setThemeMode, hapticsEnabled, toggleHaptics, autoReset, toggleAutoReset, ambient3D, toggleAmbient3D } = useSettings();
+  const {
+    themeMode,
+    setThemeMode,
+    hapticsEnabled,
+    toggleHaptics,
+    autoReset,
+    toggleAutoReset,
+    ambient3D,
+    toggleAmbient3D,
+  } = useSettings();
 
-  const accountName = user?.metadata.displayName || user?.email?.split("@")[0] || "Belum masuk";
+  const accountName =
+    user?.metadata.displayName || user?.email?.split("@")[0] || "Belum masuk";
   const accountEmail = user?.email ?? "Masuk untuk menyimpan progres";
-
-  function cycleTheme() {
-    const idx = THEME_ORDER.indexOf(themeMode);
-    setThemeMode(THEME_ORDER[(idx + 1) % THEME_ORDER.length]);
-  }
 
   async function handleSignOut(): Promise<void> {
     if (isSigningOut) return;
@@ -58,58 +52,100 @@ export default function Settings(): React.JSX.Element {
 
   function confirmSignOut(): void {
     if (isSigningOut) return;
-    Alert.alert("Keluar dari akun?", "Anda perlu masuk kembali untuk mengakses akun ini.", [
-      { text: "Batal", style: "cancel" },
-      { text: "Keluar", style: "destructive", onPress: () => void handleSignOut() },
-    ]);
+    Alert.alert(
+      "Keluar dari akun?",
+      "Anda perlu masuk kembali untuk mengakses akun ini.",
+      [
+        { text: "Batal", style: "cancel" },
+        {
+          text: "Keluar",
+          style: "destructive",
+          onPress: () => void handleSignOut(),
+        },
+      ],
+    );
   }
 
   function confirmClear(): void {
-    Alert.alert("Hapus semua riwayat?", "Seluruh sesi yang tersimpan akan dihapus permanen.", [
-      { text: "Batal", style: "cancel" },
-      { text: "Hapus", style: "destructive", onPress: clearSessions },
-    ]);
+    Alert.alert(
+      "Hapus semua riwayat?",
+      "Seluruh sesi yang tersimpan akan dihapus permanen.",
+      [
+        { text: "Batal", style: "cancel" },
+        { text: "Hapus", style: "destructive", onPress: clearSessions },
+      ],
+    );
   }
 
   return (
-    <SafeAreaView style={global.container} edges={["top"]}>
-      <ScrollView contentContainerStyle={global.tabScrollContent} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Setelan" subtitle="Sesuaikan pengalaman Anda" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }} edges={["top"]}>
+      <Header title="Setelan" onBack={() => router.back()} />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+        <Card>
+          <Row
+            first
+            title={accountName}
+            hint={accountEmail}
+            onPress={user ? confirmSignOut : undefined}
+            right={user ? <T weight="bold">Keluar</T> : undefined}
+          />
+        </Card>
 
-        <Text style={component.sectionTitle}>Akun</Text>
-        <Group>
-          <Row title={accountName} subtitle={accountEmail} divider={Boolean(user)} />
-          {user ? (
-            <Row title="Keluar" subtitle="Keluar dari akun ini" onPress={confirmSignOut} accessibilityLabel="Keluar dari akun" />
-          ) : null}
-        </Group>
+        <Card title="Saat menghitung">
+          <Row
+            first
+            title="Getaran"
+            hint="Satu getar tiap manik"
+            value={hapticsEnabled}
+            onPress={toggleHaptics}
+          />
+          <Row
+            title="Reset otomatis"
+            hint="Putaran baru setelah target"
+            value={autoReset}
+            onPress={toggleAutoReset}
+          />
+          <Row
+            title="Manik 3D"
+            hint="Matikan jika ponsel terasa berat"
+            value={ambient3D}
+            onPress={toggleAmbient3D}
+          />
+        </Card>
 
-        <View style={component.formGap} />
-        <Text style={component.sectionTitle}>Tampilan</Text>
-        <Group>
-          <Row title="Tema" subtitle={THEME_LABELS[themeMode]} onPress={cycleTheme} accessibilityLabel={`Tema ${THEME_LABELS[themeMode]}. Ketuk untuk ganti.`} />
-        </Group>
+        <View style={{ gap: 8 }}>
+          <T size={15} weight="bold" style={{ paddingHorizontal: 4 }}>
+            Warna aplikasi
+          </T>
+          <Segmented<ThemeMode>
+            value={themeMode}
+            onChange={setThemeMode}
+            options={[
+              { value: "system", label: "Ikut waktu salat" },
+              { value: "light", label: "Terang" },
+              { value: "dark", label: "Gelap" },
+            ]}
+          />
+        </View>
 
-        <View style={component.formGap} />
-        <Text style={component.sectionTitle}>Hitungan</Text>
-        <Group>
-          <SwitchRow title="Getaran" subtitle="Umpan balik halus setiap kali menghitung." value={hapticsEnabled} onValueChange={toggleHaptics} />
-          <View style={component.rowDivider} />
-          <SwitchRow title="Reset otomatis" subtitle="Mulai putaran baru setelah target tercapai." value={autoReset} onValueChange={toggleAutoReset} />
-          <View style={component.rowDivider} />
-          <SwitchRow title="Efek 3D" subtitle="Tampilkan manik 3D. Matikan jika perangkat terasa berat." value={ambient3D} onValueChange={toggleAmbient3D} />
-        </Group>
+        <Card title="Lainnya">
+          <Row
+            first
+            title="Pengingat ibadah"
+            onPress={() => router.push("/notifications" as Href)}
+          />
+          <Row
+            title="Panduan penggunaan"
+            onPress={() => router.push("/panduan" as Href)}
+          />
+        </Card>
 
-        <View style={component.formGap} />
-        <Text style={component.sectionTitle}>Lainnya</Text>
-        <Group>
-          <Row title="Pengingat ibadah" subtitle="Waktu salat dan pengingat dzikir" onPress={() => router.push("/notifications" as Href)} divider />
-          <Row title="Panduan penggunaan" subtitle="Cara memakai fitur utama" onPress={() => router.push("/panduan" as Href)} />
-        </Group>
-
-        <View style={component.formGapLg} />
-        <Button label="Hapus semua riwayat" onPress={confirmClear} variant="danger" />
-        <Text style={component.settingHintCenter}>Pengaturan tersimpan otomatis di perangkat ini.</Text>
+        <Button
+          variant="text"
+          danger
+          label="Hapus semua riwayat"
+          onPress={confirmClear}
+        />
       </ScrollView>
     </SafeAreaView>
   );

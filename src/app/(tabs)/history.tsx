@@ -1,59 +1,93 @@
 /**
- * @file Halaman tab Riwayat yang menampilkan daftar sesi tasbih selesai.
+ * @file Halaman tab Riwayat desain Untai dengan grafik manik 7 hari dan daftar sesi.
  * @layer App / Screens
  */
 
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import ScreenHeader from "@/components/ui/ScreenHeader";
-import { Group, Row } from "@/components/ui/Group";
+import { T } from "@/components/untai/controls";
+import { HistoryRow, HistorySummary } from "@/components/untai/sections";
+import { useUntai } from "@/components/untai/theme";
 import { useCustomContent } from "@/context/CustomContentContext";
 import { useSessions } from "@/context/SessionsContext";
-import { useTheme } from "@/context/ThemeContext";
-import { useAppStyles } from "@/styles";
 import { formatSessionDate } from "@/utils/dateFormat";
 
-/** Layar daftar riwayat sesi dzikir yang tersimpan lokal. */
+const DAY_LABELS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+/** Layar riwayat sesi dzikir dengan ringkasan mingguan berbasis manik. */
 export default function History() {
-  const { colors } = useTheme();
-  const { global, component } = useAppStyles();
+  const p = useUntai();
   const { sessions, syncStatus } = useSessions();
   const { getById } = useCustomContent();
 
   const subtitleMap = {
-    synced: "Tersinkron ke akun cloud Anda",
+    synced: "Tersinkron ke akun Anda",
     syncing: "Menyinkronkan riwayat cloud...",
     offline: "Tersimpan lokal, menunggu koneksi",
     idle: "Sesi yang sudah selesai",
   } as const;
 
-  return (
-    <SafeAreaView style={global.container} edges={["top"]}>
-      <ScrollView contentContainerStyle={global.tabScrollContent} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Riwayat" subtitle={subtitleMap[syncStatus]} />
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - 6 + i);
+    const list = sessions.filter(
+      (s) => new Date(s.finishedAt).toDateString() === d.toDateString(),
+    );
+    return {
+      label: DAY_LABELS[d.getDay()],
+      count: list.reduce((a, s) => a + s.count, 0),
+      rounds: list.length,
+      today: i === 6,
+    };
+  });
 
-        {sessions.length === 0 ? (
-          <View style={component.historyEmptyWrap}>
-            <Ionicons name="time-outline" size={32} color={colors.muted} />
-            <Text style={component.historyEmpty}>Belum ada sesi. Selesaikan satu target dulu.</Text>
-          </View>
-        ) : (
-          <Group>
-            {sessions.map((session, index) => {
-              const dhikr = getById(session.dhikrId);
-              return (
-                <Row
-                  key={session.id}
-                  title={dhikr.name}
-                  subtitle={`${session.count}/${session.target} kali · ${formatSessionDate(session.finishedAt)}`}
-                  divider={index < sessions.length - 1}
-                />
-              );
-            })}
-          </Group>
+  const todayStr = new Date().toDateString();
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }} edges={["top"]}>
+      <ScrollView contentContainerStyle={{ padding: 24, gap: 16 }}>
+        <View>
+          <T size={34} weight="black">
+            Riwayat
+          </T>
+          <T size={13} muted>
+            {subtitleMap[syncStatus]}
+          </T>
+        </View>
+        <HistorySummary
+          count={week[6].count}
+          rounds={week[6].rounds}
+          week={week}
+        />
+        {!sessions.length && (
+          <T muted>Belum ada sesi. Selesaikan satu target dulu.</T>
         )}
+        <View>
+          {sessions.map((s, i) => {
+            const day = new Date(s.finishedAt).toDateString();
+            const showHeader =
+              i === 0 ||
+              day !== new Date(sessions[i - 1].finishedAt).toDateString();
+            return (
+              <View key={s.id}>
+                {showHeader && (
+                  <T size={18} weight="bold" style={{ marginTop: 12 }}>
+                    {day === todayStr
+                      ? "Hari ini"
+                      : formatSessionDate(s.finishedAt)}
+                  </T>
+                )}
+                <HistoryRow
+                  name={getById(s.dhikrId).name}
+                  meta={formatSessionDate(s.finishedAt)}
+                  count={s.count}
+                  target={s.target}
+                />
+              </View>
+            );
+          })}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

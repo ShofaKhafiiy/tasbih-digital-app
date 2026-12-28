@@ -1,105 +1,79 @@
 /**
- * @file Layar jadwal salat harian beserta hitung mundur salat berikutnya dan akses pengingat.
+ * @file Layar jadwal salat harian berwarna per waktu salat sesuai desain Untai.
  * @layer App / Screens
  */
 
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import Button from "@/components/ui/Button";
-import { Group, Row } from "@/components/ui/Group";
-import ScreenHeader from "@/components/ui/ScreenHeader";
-import Skeleton from "@/components/ui/Skeleton";
-import { spacing } from "@/constants";
+import { Button, CircleButton, T } from "@/components/untai/controls";
+import { PrayerRows } from "@/components/untai/sections";
+import { useUntai } from "@/components/untai/theme";
 import { usePrayerScheduleContext } from "@/context/PrayerScheduleContext";
-import { useAppStyles } from "@/styles";
-import { formatCountdown } from "@/utils/dateFormat";
-import { getNextPrayer } from "@/utils/prayerTime";
 
-/** Menampilkan waktu salat harian dari konteks bersama dan memuat ulang bila diperlukan. */
+/** Menampilkan lima pita jadwal salat harian dengan sorotan waktu berikutnya. */
 export default function Salat() {
-  const { schedules, locationLabel, source, loading, error, reload } = usePrayerScheduleContext();
-  const { global, component } = useAppStyles();
+  const p = useUntai();
+  const { schedules, locationLabel, source, loading, error, reload } =
+    usePrayerScheduleContext();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(timer);
   }, []);
 
-  const next = useMemo(() => getNextPrayer(schedules, now), [schedules, now]);
-  const locationSuffix = source === "gps" ? "Lokasi perangkat" : "Kota bawaan";
+  const locationSuffix = source === "gps" ? "lokasi perangkat" : "kota bawaan";
 
   return (
-    <SafeAreaView style={global.container} edges={["top"]}>
-      <ScrollView
-        contentContainerStyle={global.tabScrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <ScreenHeader
-          title="Salat"
-          subtitle={locationLabel ? `${locationLabel} · ${locationSuffix}` : locationSuffix}
-        />
-
-        {loading ? (
-          <View style={{ gap: spacing.lg }}>
-            <Skeleton height={96} radius={16} />
-            <Skeleton height={56} radius={16} />
-            <Skeleton height={56} radius={16} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }} edges={["top"]}>
+      <ScrollView contentContainerStyle={{ paddingVertical: 16, gap: 16 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            gap: 12,
+            alignItems: "center",
+            paddingHorizontal: 24,
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <T size={34} weight="black">
+              Salat
+            </T>
+            <T size={13} muted>
+              {locationLabel} ({locationSuffix})
+            </T>
           </View>
-        ) : schedules.length === 0 ? (
-          <Group>
-            <Row
-              title="Jadwal belum tersedia"
-              subtitle={error ?? "Periksa koneksi lalu muat ulang jadwal."}
-            />
-          </Group>
+          <CircleButton
+            icon="notifications-outline"
+            label="Pengingat salat"
+            onPress={() => router.push("/notifications")}
+          />
+          <CircleButton
+            icon="refresh"
+            label="Muat ulang jadwal"
+            onPress={reload}
+            disabled={loading}
+          />
+        </View>
+        {schedules.length ? (
+          <PrayerRows schedules={schedules} now={new Date(now)} />
         ) : (
-          <>
-            <View style={component.nextCard}>
-              <Text style={component.nextLabel}>
-                {next?.isTomorrow ? "Salat berikutnya besok" : "Salat berikutnya"}
-              </Text>
-              <Text style={component.nextValue}>
-                {next?.schedule.label ?? "-"} · {next?.schedule.time ?? "--:--"}
-              </Text>
-              <Text style={component.nextCountdown}>
-                {next ? formatCountdown(next.date.getTime() - now) : "Jadwal belum tersedia"}
-              </Text>
-            </View>
-
-            <Text style={component.sectionTitle}>Waktu hari ini</Text>
-            <Group>
-              {schedules.map((schedule, index) => {
-                const isNext = next?.schedule.name === schedule.name;
-                return (
-                  <Row
-                    key={schedule.name}
-                    title={schedule.label}
-                    subtitle={isNext ? "Berikutnya" : undefined}
-                    trailing={
-                      <Text style={[component.time, isNext && component.timeNext]}>
-                        {schedule.time}
-                      </Text>
-                    }
-                    divider={index < schedules.length - 1}
-                  />
-                );
-              })}
-            </Group>
-          </>
+          <T style={{ padding: 24 }}>
+            {loading
+              ? "Memuat jadwal..."
+              : (error ?? "Jadwal belum tersedia. Muat ulang.")}
+          </T>
         )}
-
-        <View style={component.spacer} />
-        <Button label="Muat ulang jadwal" onPress={reload} variant="secondary" />
-        <View style={component.spacer} />
-        <Button
-          label="Atur pengingat salat"
-          onPress={() => router.push("/notifications")}
-          variant="text"
-        />
+        <View style={{ paddingHorizontal: 24 }}>
+          <Button
+            icon="location-outline"
+            label="Arah kiblat"
+            onPress={() => router.push("/qibla")}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

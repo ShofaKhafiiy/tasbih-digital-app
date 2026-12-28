@@ -1,8 +1,7 @@
 {
   "expo": {
     "name": "Tasbih Digital",
-    "owner": "usernamekus-team",
-    "slug": "prak-mobile-m6-demo",
+    "slug": "tasbihdigital",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -15,7 +14,7 @@
       "package": "com.usernameku.tasbihdigital",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#2A231B",
+        "backgroundColor": "#141843",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
@@ -29,12 +28,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F7F1E7",
-          "image": "./assets/images/logo-tasbih.png",
+          "backgroundColor": "#141843",
+          "image": "./assets/images/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
           "dark": {
-            "backgroundColor": "#0B1512",
+            "backgroundColor": "#141843",
             "image": "./assets/images/splash-icon.png"
           }
         }
@@ -49,7 +48,10 @@
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
             "useLegacyPackaging": true,
-            "buildArchs": ["arm64-v8a", "armeabi-v7a"],
+            "buildArchs": [
+              "arm64-v8a",
+              "armeabi-v7a"
+            ],
             "extraProguardRules": "-keep class expo.modules.gl.** { *; }\n-keep class * extends expo.modules.kotlin.views.ExpoView { <init>(...); }"
           }
         }
@@ -60,9 +62,15 @@
       "reactCompiler": true
     },
     "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
-        "projectId": "2944bc53-6645-4a5f-8983-08d44bf7f600"
+        "projectId": "a2f31edf-de91-4012-9676-08bf3c1019a5"
       }
-    }
+    },
+    "owner": "abcds"
   }
 }

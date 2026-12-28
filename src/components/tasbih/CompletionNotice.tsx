@@ -83,7 +83,8 @@ export default function CompletionNotice({
       <View style={component.sheetBackdrop}>
         <View
           style={[component.sheet, sheetShadow, { paddingBottom: insets.bottom + spacing.xxxl }]}
-          accessibilityRole="dialog"
+          accessibilityRole="alert"
+          accessibilityViewIsModal
           accessibilityLabel="Target tercapai"
         >
           <Text style={component.sheetTitle} maxFontSizeMultiplier={1.3}>

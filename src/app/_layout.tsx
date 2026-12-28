@@ -4,6 +4,12 @@
  */
 
 import { Amiri_400Regular } from "@expo-google-fonts/amiri/400Regular";
+import {
+    BricolageGrotesque_400Regular,
+    BricolageGrotesque_600SemiBold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
+} from "@expo-google-fonts/bricolage-grotesque";
 import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces/600SemiBold";
 import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
 import { PlusJakartaSans_500Medium } from "@expo-google-fonts/plus-jakarta-sans/500Medium";
@@ -38,6 +44,10 @@ SplashScreen.setOptions({
 export default function RootLayout() {
     const [fontsLoaded, fontError] = useFonts({
         Amiri_400Regular,
+        BricolageGrotesque_400Regular,
+        BricolageGrotesque_600SemiBold,
+        BricolageGrotesque_700Bold,
+        BricolageGrotesque_800ExtraBold,
         Fraunces_600SemiBold,
         PlusJakartaSans_400Regular,
         PlusJakartaSans_500Medium,
