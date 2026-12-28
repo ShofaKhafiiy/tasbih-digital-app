@@ -41,8 +41,8 @@ export function DhikrTitle({ dhikr, onPress }: { dhikr: Dhikr; onPress: () => vo
   );
 }
 
-/** Angka besar, target, undo, petunjuk, dan tombol Target. */
-export function CounterFooter({ count, target, round, onUndo, onTarget }: { count: number; target: number; round: number; onUndo: () => void; onTarget: () => void }) {
+/** Angka besar, target, undo, reset, petunjuk, dan tombol Target. */
+export function CounterFooter({ count, target, round, onUndo, onReset, onTarget }: { count: number; target: number; round: number; onUndo: () => void; onReset?: () => void; onTarget: () => void }) {
   return (
     <View style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
       <View pointerEvents="none" style={{ alignItems: "flex-end" }} accessibilityLiveRegion="polite">
@@ -50,8 +50,11 @@ export function CounterFooter({ count, target, round, onUndo, onTarget }: { coun
         <T weight="bold">dari {target}</T>
         <T size={13} muted>Putaran ke-{round} hari ini</T>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 }}>
         <CircleButton icon="arrow-undo-outline" label="Batalkan satu hitungan" onPress={onUndo} disabled={count === 0} />
+        {onReset && (
+          <CircleButton icon="refresh-outline" label="Reset hitungan" onPress={onReset} disabled={count === 0} />
+        )}
         <T size={13} muted style={{ flex: 1, textAlign: "center" }}>{"Ketuk di mana saja\natau tarik maniknya"}</T>
         <Button variant="outline" label="Target" onPress={onTarget} />
       </View>

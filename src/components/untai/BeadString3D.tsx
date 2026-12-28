@@ -51,11 +51,13 @@ function toWorld(pt: Point2D, worldW: number, worldH: number): [number, number, 
 function DiagonalBeadScene({
   count,
   night,
+  dragRef,
   firstFrameRef,
   onFirstFrame,
 }: {
   count: number;
   night: boolean;
+  dragRef?: MutableRefObject<number>;
   firstFrameRef: MutableRefObject<boolean>;
   onFirstFrame?: () => void;
 }) {
@@ -71,10 +73,15 @@ function DiagonalBeadScene({
   const movingRef = useRef<THREE.Mesh>(null);
   const startMsRef = useRef<number | null>(null);
   const lastCountRef = useRef(count);
+  const lastDragRef = useRef(0);
 
   const restPos = useMemo(() => toWorld(HAND, worldW, worldH), [worldW, worldH]);
   const fromPos = useMemo(
-    () => toWorld([HAND[0] + 52, HAND[1] - 45], worldW, worldH),
+    () => toWorld([HAND[0] + 58, HAND[1] - 50], worldW, worldH),
+    [worldW, worldH],
+  );
+  const dragEndPos = useMemo(
+    () => toWorld([HAND[0] - 58, HAND[1] + 50], worldW, worldH),
     [worldW, worldH],
   );
 
@@ -107,15 +114,29 @@ function DiagonalBeadScene({
     const mesh = movingRef.current;
     if (!mesh) return;
 
+    const drag = dragRef?.current ?? 0;
+    if (Math.abs(drag) > 0.005) {
+      lastDragRef.current = drag;
+      mesh.position.set(
+        restPos[0] + (dragEndPos[0] - restPos[0]) * drag,
+        restPos[1] + (dragEndPos[1] - restPos[1]) * drag,
+        Math.sin(Math.min(1, Math.abs(drag)) * Math.PI) * beadR * 0.45,
+      );
+      mesh.rotation.y = drag * Math.PI * 0.75;
+      invalidate();
+      return;
+    }
+    lastDragRef.current = 0;
+
     if (startMsRef.current !== null) {
       const t = Math.min(1, (performance.now() - startMsRef.current) / ANIM_DURATION_MS);
       const k = easeOutCubic(t);
       mesh.position.set(
         fromPos[0] + (restPos[0] - fromPos[0]) * k,
         fromPos[1] + (restPos[1] - fromPos[1]) * k,
-        Math.sin(k * Math.PI) * beadR * 0.65,
+        Math.sin(k * Math.PI) * beadR * 0.7,
       );
-      mesh.rotation.y = k * Math.PI * 0.5;
+      mesh.rotation.y = k * Math.PI * 0.65;
       if (t < 1) invalidate();
       else startMsRef.current = null;
     } else {
@@ -173,12 +194,14 @@ export default function BeadString3D({
   height,
   count,
   enabled,
+  dragRef,
   onFirstFrame,
 }: {
   width: number;
   height: number;
   count: number;
   enabled: boolean;
+  dragRef?: MutableRefObject<number>;
   onFirstFrame?: () => void;
 }) {
   const { night } = useUntai();
@@ -221,6 +244,7 @@ export default function BeadString3D({
             <DiagonalBeadScene
               count={count}
               night={night}
+              dragRef={dragRef}
               firstFrameRef={firstFrameRef}
               onFirstFrame={onFirstFrame}
             />

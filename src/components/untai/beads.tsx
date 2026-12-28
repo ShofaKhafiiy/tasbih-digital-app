@@ -2,9 +2,9 @@
  * @file Manik, rumbai, untaian tali, cincin 33, kalung, dan ikon tasbih.
  * @layer Components / Untai
  */
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { PanResponder, View, useWindowDimensions, type ViewProps } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Defs, G, Path, RadialGradient, Stop } from "react-native-svg";
 import BeadString3D from "./BeadString3D";
 import { beadColors, useUntai } from "./theme";
@@ -50,32 +50,64 @@ const BELOW: Point[] = [[-3, 500], [14, 470], [39, 441], [66, 413], [95, 386]];
 const ABOVE: Point[] = [[322, 170], [339, 136], [353, 101], [360, 66], [364, 30]];
 const HAND: Point = [214, 292];
 
-/** Untaian utama; ketuk di mana saja atau tarik ke bawah-kiri untuk menghitung. */
+/** Untaian utama; ketuk di mana saja atau gulir/tarik manik ke bawah-kiri untuk menghitung. */
 export function BeadString({ count, onCount, disabled, ambient3D = false, children, ...rest }: ViewProps & { count: number; onCount: () => void; disabled?: boolean; ambient3D?: boolean }) {
   const p = useUntai();
   const { defs, fill, solid } = useBeadPaint();
   const scale = useWindowDimensions().width / 360;
   const reduced = useReducedMotion();
   const offset = useSharedValue(0);
+  const drag = useSharedValue(0);
+  const dragRef = useRef(0);
   const [show3D, setShow3D] = useState(false);
   const handleFirst3DFrame = useCallback(() => setShow3D(true), []);
   const hide2DBeads = ambient3D && show3D;
+
   useEffect(() => {
     if (reduced || count === 0) return;
     offset.value = 1;
-    offset.value = withTiming(0, { duration: 180 });
+    offset.value = withSpring(0, { damping: 16, stiffness: 200, mass: 0.7 });
   }, [count, offset, reduced]);
-  const moving = useAnimatedStyle(() => ({ transform: [{ translateX: offset.value * 52 * scale }, { translateY: -offset.value * 45 * scale }] }));
+
+  const moving = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: (offset.value * 58 - drag.value * 58) * scale },
+      { translateY: (-offset.value * 50 + drag.value * 50) * scale },
+    ],
+  }));
+
   const pan = useMemo(
     () =>
+      // eslint-disable-next-line react-hooks/refs -- dragRef hanya ditulis di event handler gesture
       PanResponder.create({
         onStartShouldSetPanResponder: () => !disabled,
+        onMoveShouldSetPanResponder: (_, g) => !disabled && (Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4),
+        onPanResponderMove: (_, g) => {
+          const raw = (g.dy - g.dx) / (110 * Math.max(scale, 0.75));
+          const clamped = Math.max(-0.28, Math.min(1.05, raw));
+          // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue memang mutabel
+          drag.value = clamped;
+          dragRef.current = clamped;
+        },
         onPanResponderRelease: (_, g) => {
+          dragRef.current = 0;
           const tap = Math.abs(g.dx) + Math.abs(g.dy) < 12;
-          if (tap || g.dy - g.dx > 30) onCount();
+          const scrolled = g.dy - g.dx > 28;
+          if (tap || scrolled) {
+            // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue memang mutabel
+            drag.value = 0;
+            onCount();
+          } else {
+            drag.value = withTiming(0, { duration: 180 });
+          }
+        },
+        onPanResponderTerminate: () => {
+          dragRef.current = 0;
+          // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue memang mutabel
+          drag.value = withTiming(0, { duration: 180 });
         },
       }),
-    [disabled, onCount],
+    [disabled, drag, onCount, scale],
   );
   const size = { width: 360 * scale, height: 540 * scale };
   return (
@@ -100,6 +132,7 @@ export function BeadString({ count, onCount, disabled, ambient3D = false, childr
             height={size.height}
             count={count}
             enabled={ambient3D}
+            dragRef={dragRef}
             onFirstFrame={handleFirst3DFrame}
           />
         ) : null}

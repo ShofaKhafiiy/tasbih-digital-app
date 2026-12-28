@@ -72,7 +72,7 @@ export default function History() {
             return (
               <View key={s.id}>
                 {showHeader && (
-                  <T size={18} weight="bold" style={{ marginTop: 12 }}>
+                  <T size={15} weight="bold" muted style={{ marginTop: 14, marginBottom: 8, marginLeft: 4 }}>
                     {day === todayStr
                       ? "Hari ini"
                       : formatSessionDate(s.finishedAt)}

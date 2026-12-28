@@ -1,32 +1,26 @@
 /**
- * @file Layar Pengingat Ibadah (pengingat waktu salat & dzikir harian) dengan panel diagnostik tersembunyi.
+ * @file Layar Pengingat Ibadah bergaya Untai dengan tema waktu salat & jam dzikir fleksibel.
  * @layer App / Screens
  */
 
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { type Href, router } from "expo-router";
 import React, { useRef, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import DhikrReminderCard from "@/components/notifications/DhikrReminderCard";
 import PrayerReminderCard from "@/components/notifications/PrayerReminderCard";
 import PushDiagnosticsSection from "@/components/notifications/PushDiagnosticsSection";
+import { Header, T } from "@/components/untai/controls";
+import UntaiTabsTheme from "@/components/untai/UntaiTabsTheme";
+import { useUntai } from "@/components/untai/theme";
 import { APP_CONFIG } from "@/constants/config";
-import { useTheme } from "@/context/ThemeContext";
+import { PrayerScheduleProvider } from "@/context/PrayerScheduleContext";
 import { useNotificationCenter } from "@/hooks/useNotificationCenter";
 import { useLastNotification } from "@/hooks/useNotificationListeners";
-import { useAppStyles } from "@/styles";
 
-/**
- * Layar Pengingat Ibadah untuk mengatur notifikasi waktu salat dan dzikir pagi/petang.
- * Panel diagnostik push token disembunyikan di balik 5x ketukan pada versi aplikasi di footer.
- *
- * @returns Elemen JSX layar Pengingat Ibadah.
- */
-export default function NotificationsScreen(): React.JSX.Element {
-  const { colors } = useTheme();
-  const { global, component } = useAppStyles();
+function NotificationsContent(): React.JSX.Element {
+  const p = useUntai();
 
   const {
     reminders,
@@ -77,28 +71,25 @@ export default function NotificationsScreen(): React.JSX.Element {
   }
 
   return (
-    <SafeAreaView style={global.container} edges={["top", "bottom"]}>
-      <ScrollView contentContainerStyle={global.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={component.notifHeader}>
-          <Pressable
-            onPress={handleBack}
-            style={global.iconButton}
-            accessibilityRole="button"
-            accessibilityLabel="Kembali ke halaman sebelumnya"
-          >
-            <Ionicons name="arrow-back" size={20} color={colors.ink} />
-          </Pressable>
-          <View style={component.notifHeaderTitleWrap}>
-            <Text style={component.notifHeaderTitle}>Pengingat Ibadah</Text>
-            <Text style={component.notifHeaderSubtitle}>
-              Atur pengingat waktu salat dan dzikir harian Anda
-            </Text>
-          </View>
-        </View>
+    <SafeAreaView style={[styles.safe, { backgroundColor: p.bg }]} edges={["top", "bottom"]}>
+      <Header title="Pengingat Ibadah" onBack={handleBack} />
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <T size={13} muted style={{ paddingHorizontal: 4 }}>
+          Atur pengingat waktu salat dan dzikir harian Anda dengan jam bebas.
+        </T>
 
         {errorMessage !== null && !diagnosticsOpen && (
-          <View style={[component.notifErrorBox, { marginBottom: 16 }]} accessibilityLiveRegion="polite">
-            <Text style={component.notifErrorText}>{errorMessage}</Text>
+          <View
+            style={[styles.errorBox, { backgroundColor: p.surface, borderColor: p.danger }]}
+            accessibilityLiveRegion="polite"
+          >
+            <T size={13} color={p.danger}>
+              {errorMessage}
+            </T>
           </View>
         )}
 
@@ -134,10 +125,43 @@ export default function NotificationsScreen(): React.JSX.Element {
           />
         )}
 
-        <Pressable onPress={handleVersionTap} style={component.notifVersionFooter}>
-          <Text style={component.notifVersionText}>Tasbih Digital v{APP_CONFIG.VERSION}</Text>
+        <Pressable onPress={handleVersionTap} style={styles.footer}>
+          <T size={12} muted>
+            Tasbih Digital v{APP_CONFIG.VERSION}
+          </T>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
 }
+
+/** Layar Pengingat Ibadah terbungkus tema waktu salat Untai. */
+export default function NotificationsScreen(): React.JSX.Element {
+  return (
+    <PrayerScheduleProvider>
+      <UntaiTabsTheme>
+        <NotificationsContent />
+      </UntaiTabsTheme>
+    </PrayerScheduleProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+  },
+  scroll: {
+    padding: 18,
+    gap: 16,
+    paddingBottom: 32,
+  },
+  errorBox: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 12,
+  },
+  footer: {
+    alignItems: "center",
+    paddingVertical: 12,
+  },
+});

@@ -3,8 +3,9 @@
  * @layer Components / Untai
  */
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, Text, TextInput, View, type TextInputProps, type TextProps } from "react-native";
+import { useEffect, useState, type ReactNode } from "react";
+import { ActivityIndicator, Pressable, Text, TextInput, View, type LayoutChangeEvent, type TextInputProps, type TextProps } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TasbihIcon } from "./beads";
 import { font, useUntai } from "./theme";
@@ -135,24 +136,105 @@ const TABS = [
 ] as const;
 export type TabKey = (typeof TABS)[number]["key"];
 
-/** Tab bar tiga tujuan. */
+/** Tab bar tiga tujuan dengan indikator pil geser yang halus. */
 export function TabBar({ active, onPress }: { active: TabKey; onPress: (key: TabKey) => void }) {
   const p = useUntai();
   const { bottom } = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  const [barWidth, setBarWidth] = useState(0);
+  const activeIndex = Math.max(0, TABS.findIndex((t) => t.key === active));
+  const tabWidth = barWidth > 0 ? barWidth / TABS.length : 0;
+  const indicatorX = useSharedValue(0);
+
+  useEffect(() => {
+    if (tabWidth <= 0) return;
+    const target = activeIndex * tabWidth;
+    indicatorX.value = reduced
+      ? target
+      : withSpring(target, { damping: 20, stiffness: 220, mass: 0.75 });
+  }, [activeIndex, indicatorX, reduced, tabWidth]);
+
+  const indicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: indicatorX.value }],
+  }));
+
+  const handleLayout = (e: LayoutChangeEvent) => {
+    setBarWidth(e.nativeEvent.layout.width);
+  };
+
   return (
-    <View style={{ flexDirection: "row", paddingTop: 8, paddingBottom: Math.max(bottom, 8), backgroundColor: p.bg, borderTopWidth: 1, borderTopColor: p.line }}>
-      {TABS.map((tab) => {
-        const on = tab.key === active;
-        const color = on ? p.onAccent : p.muted;
-        return (
-          <Pressable key={tab.key} onPress={() => onPress(tab.key)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, alignItems: "center", gap: 4, minHeight: 56 }}>
-            <View style={{ width: 64, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: on ? p.accent : "transparent" }}>
-              {"icon" in tab ? <Ionicons name={tab.icon} size={22} color={color} /> : <TasbihIcon color={color} />}
-            </View>
-            <T size={12} weight={on ? "bold" : "regular"} muted={!on}>{tab.label}</T>
-          </Pressable>
-        );
-      })}
+    <View
+      style={{
+        paddingHorizontal: 18,
+        paddingTop: 6,
+        paddingBottom: Math.max(bottom, 10),
+        backgroundColor: p.bg,
+      }}
+    >
+      <View
+        onLayout={handleLayout}
+        style={{
+          flexDirection: "row",
+          borderRadius: 999,
+          backgroundColor: p.surface,
+          borderWidth: 1,
+          borderColor: p.line,
+          padding: 4,
+          shadowColor: p.night ? "#000" : p.ink,
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: p.night ? 0.32 : 0.1,
+          shadowRadius: 14,
+          elevation: 6,
+        }}
+      >
+        {tabWidth > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              {
+                position: "absolute",
+                top: 4,
+                bottom: 4,
+                left: 4,
+                width: tabWidth - 8 / TABS.length,
+                borderRadius: 999,
+                backgroundColor: p.accent,
+              },
+              indicatorStyle,
+            ]}
+          />
+        )}
+        {TABS.map((tab) => {
+          const on = tab.key === active;
+          const color = on ? p.onAccent : p.muted;
+          return (
+            <Pressable
+              key={tab.key}
+              onPress={() => onPress(tab.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              style={{
+                flex: 1,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+                minHeight: 48,
+                borderRadius: 999,
+              }}
+            >
+              {"icon" in tab ? (
+                <Ionicons name={tab.icon} size={20} color={color} />
+              ) : (
+                <TasbihIcon color={color} size={20} />
+              )}
+              <T size={13} weight={on ? "bold" : "semi"} color={color}>
+                {tab.label}
+              </T>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }

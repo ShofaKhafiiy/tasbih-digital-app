@@ -1,15 +1,15 @@
 /**
- * @file Kartu pengaturan Pengingat Waktu Salat otomatis beserta rute deep link ke Kompas Kiblat.
+ * @file Kartu pengaturan Pengingat Waktu Salat otomatis dengan gaya Untai.
  * @layer Components
  */
 
 import Ionicons from "@expo/vector-icons/Ionicons";
 import React from "react";
-import { Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import { T, Toggle } from "@/components/untai/controls";
+import { useUntai } from "@/components/untai/theme";
 import { PRAYER_CONFIG } from "@/constants/config";
-import { useTheme } from "@/context/ThemeContext";
-import { useAppStyles } from "@/styles";
 
 /** Properti komponen kartu pengingat waktu salat. */
 export interface PrayerReminderCardProps {
@@ -19,55 +19,107 @@ export interface PrayerReminderCardProps {
 
 /**
  * Menampilkan switch aktif/nonaktif untuk pengingat H-15 menit & tepat waktu salat.
- *
- * @param props - Status aktif pengingat salat dan handler toggle.
- * @returns Elemen JSX kartu pengingat waktu salat.
  */
 export default function PrayerReminderCard({
   enabled,
   onToggle,
 }: PrayerReminderCardProps): React.JSX.Element {
-  const { colors } = useTheme();
-  const { component } = useAppStyles();
+  const p = useUntai();
 
   return (
-    <View style={component.notifCard}>
-      <View style={component.notifSwitchRow}>
-        <View style={component.notifSlotTitleRow}>
-          <Ionicons name="notifications-outline" size={20} color={colors.primary} />
-          <Text style={component.notifCardTitle}>Pengingat Waktu Salat</Text>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: p.surface,
+          borderColor: p.line,
+          shadowColor: p.night ? "#000" : p.ink,
+        },
+      ]}
+    >
+      <Pressable
+        onPress={() => {
+          void onToggle(!enabled);
+        }}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: enabled }}
+        accessibilityLabel="Aktifkan pengingat waktu salat"
+        style={styles.headerRow}
+      >
+        <View style={[styles.iconBadge, { backgroundColor: p.bg, borderColor: p.line }]}>
+          <Ionicons name="notifications-outline" size={20} color={p.ink} />
         </View>
-        <Switch
-          value={enabled}
-          onValueChange={(next) => {
-            void onToggle(next);
-          }}
-          trackColor={{ false: colors.borderStrong, true: colors.primary }}
-          thumbColor={enabled ? colors.onPrimary : colors.surface}
-          ios_backgroundColor={colors.borderStrong}
-          accessibilityLabel="Aktifkan pengingat waktu salat"
-        />
-      </View>
-
-      <Text style={component.notifCardSubtitle}>
-        Notifikasi {PRAYER_CONFIG.REMINDER_LEAD_MINUTES} menit sebelum adzan &amp; tepat waktu
-        salat. Ketuk notifikasi untuk langsung membuka Kompas Kiblat.
-      </Text>
-
-      <View style={component.notifBadgeRow}>
-        <View style={[component.notifBadge, enabled && component.notifBadgeSuccess]}>
-          <Text
-            style={[
-              component.notifBadgeText,
-              enabled && component.notifBadgeTextLight,
-            ]}
-          >
-            {enabled
-              ? `Aktif · H-${PRAYER_CONFIG.REMINDER_LEAD_MINUTES} mnt & Adzan`
-              : "Nonaktif"}
-          </Text>
+        <View style={styles.titleWrap}>
+          <T size={16} weight="bold">
+            Pengingat Waktu Salat
+          </T>
+          <T size={12} muted>
+            H-{PRAYER_CONFIG.REMINDER_LEAD_MINUTES} mnt sebelum adzan &amp; tepat waktu
+          </T>
         </View>
+        <Toggle value={enabled} />
+      </Pressable>
+
+      <T size={13} muted>
+        Ketuk notifikasi waktu salat untuk langsung membuka Kompas Kiblat.
+      </T>
+
+      <View
+        style={[
+          styles.badge,
+          {
+            backgroundColor: enabled ? p.accent : p.bg,
+            borderColor: enabled ? p.accent : p.line,
+          },
+        ]}
+      >
+        <T
+          size={12}
+          weight="bold"
+          color={enabled ? p.onAccent : p.muted}
+        >
+          {enabled
+            ? `Aktif · H-${PRAYER_CONFIG.REMINDER_LEAD_MINUTES} mnt & Adzan`
+            : "Nonaktif"}
+        </T>
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 18,
+    gap: 12,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  iconBadge: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  titleWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  badge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+});

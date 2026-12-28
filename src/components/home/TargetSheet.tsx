@@ -1,5 +1,5 @@
 /**
- * @file Bottom sheet modal untuk mengatur target jumlah hitungan tasbih.
+ * @file Bottom sheet modal untuk mengatur target jumlah hitungan tasbih dengan gaya Untai.
  * @layer Components / Home
  */
 
@@ -10,14 +10,13 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
 
-import { SESSION_CONFIG, spacing } from "@/constants";
-import { useTheme } from "@/context/ThemeContext";
-import { useAppStyles } from "@/styles";
+import { Button, T } from "@/components/untai/controls";
+import { font, useUntai } from "@/components/untai/theme";
+import { SESSION_CONFIG } from "@/constants";
 import { isValidTarget } from "@/utils/dhikr";
 
 interface TargetSheetProps {
@@ -28,7 +27,7 @@ interface TargetSheetProps {
 }
 
 /**
- * Modal pengaturan target hitungan dengan pilihan cepat dan validasi input angka.
+ * Modal pengaturan target hitungan dengan pilihan cepat, input angka yang tersinkronisasi, dan validasi.
  */
 export default function TargetSheet({
   visible,
@@ -36,29 +35,51 @@ export default function TargetSheet({
   onClose,
   onApply,
 }: TargetSheetProps) {
-  const { colors } = useTheme();
-  const { global, component } = useAppStyles();
-  const [text, setText] = useState(String(target));
-
-  const value = Number(text);
-  const valid = text.trim() !== "" && isValidTarget(value);
-
-  function handleApply() {
-    if (!valid) return;
-    onApply(value);
-    onClose();
-  }
-
   return (
     <Modal
       visible={visible}
       transparent
       animationType="slide"
       onRequestClose={onClose}
-      onShow={() => setText(String(target))}
       statusBarTranslucent
     >
-      <View style={component.sheetBackdrop}>
+      {visible ? (
+        <TargetSheetBody
+          key={target}
+          target={target}
+          onClose={onClose}
+          onApply={onApply}
+        />
+      ) : null}
+    </Modal>
+  );
+}
+
+function TargetSheetBody({
+  target,
+  onClose,
+  onApply,
+}: Omit<TargetSheetProps, "visible">) {
+  const p = useUntai();
+  const [text, setText] = useState(String(target));
+
+  const trimmed = text.trim();
+  const parsed = Number(trimmed);
+  const valid = trimmed !== "" && Number.isInteger(parsed) && isValidTarget(parsed);
+
+  function handleChange(next: string) {
+    const digitsOnly = next.replace(/[^0-9]/g, "");
+    setText(digitsOnly);
+  }
+
+  function handleApply() {
+    if (!valid) return;
+    onApply(parsed);
+    onClose();
+  }
+
+  return (
+      <View style={styles.backdrop}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -67,65 +88,154 @@ export default function TargetSheet({
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <View style={component.sheet}>
-            <View style={component.sheetHandle} />
-            <Text style={component.sheetTitle}>Atur target</Text>
-            <Text style={component.sheetText}>
-              Tentukan jumlah hitungan untuk putaran ini. Target bisa diubah
-              kapan saja.
-            </Text>
+          <View
+            style={[
+              styles.sheet,
+              {
+                backgroundColor: p.surface,
+                borderColor: p.line,
+                shadowColor: p.night ? "#000" : p.ink,
+              },
+            ]}
+          >
+            <View style={[styles.handle, { backgroundColor: p.line }]} />
+            <T size={22} weight="bold">
+              Atur target
+            </T>
+            <T size={14} muted>
+              Tentukan jumlah hitungan (1–9999) untuk putaran ini.
+            </T>
 
             <TextInput
               value={text}
-              onChangeText={setText}
+              onChangeText={handleChange}
               keyboardType="number-pad"
               maxLength={4}
               selectTextOnFocus
               placeholder="33"
-              placeholderTextColor={colors.muted}
-              style={component.sheetInput}
+              placeholderTextColor={p.muted}
+              style={[
+                styles.input,
+                {
+                  fontFamily: font.black,
+                  color: p.ink,
+                  backgroundColor: p.bg,
+                  borderColor: valid ? p.ink : p.danger,
+                },
+              ]}
               accessibilityLabel="Jumlah target"
             />
 
-            <View style={component.sheetQuickRow}>
-              {SESSION_CONFIG.QUICK_TARGETS.map((quick) => (
-                <Pressable
-                  key={quick}
-                  onPress={() => setText(String(quick))}
-                  style={component.sheetQuickChip}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Target ${quick}`}
-                >
-                  <Text style={component.sheetQuickChipText}>{quick}</Text>
-                </Pressable>
-              ))}
+            <View style={styles.quickRow}>
+              {SESSION_CONFIG.QUICK_TARGETS.map((quick) => {
+                const selected = parsed === quick;
+                return (
+                  <Pressable
+                    key={quick}
+                    onPress={() => setText(String(quick))}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Target ${quick}`}
+                    accessibilityState={{ selected }}
+                    style={[
+                      styles.quickChip,
+                      {
+                        backgroundColor: selected ? p.accent : p.bg,
+                        borderColor: selected ? p.accent : p.line,
+                      },
+                    ]}
+                  >
+                    <T
+                      size={14}
+                      weight="bold"
+                      color={selected ? p.onAccent : p.ink}
+                    >
+                      {quick}
+                    </T>
+                  </Pressable>
+                );
+              })}
             </View>
 
-            <View style={[component.sheetRow, { marginTop: spacing.xs }]}>
-              <Pressable
-                onPress={onClose}
-                style={[global.ghostButton, component.sheetCancel]}
-                accessibilityRole="button"
-              >
-                <Text style={global.ghostButtonText}>Batal</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleApply}
-                disabled={!valid}
-                style={({ pressed }) => [
-                  global.primaryButton,
-                  component.sheetApply,
-                  pressed && valid && global.primaryButtonPressed,
-                  !valid && { opacity: 0.45 },
-                ]}
-                accessibilityRole="button"
-              >
-                <Text style={global.primaryButtonText}>Simpan</Text>
-              </Pressable>
+            {!valid && trimmed !== "" && (
+              <T size={12} color={p.danger} accessibilityRole="alert">
+                Masukkan angka antara 1 sampai 9999.
+              </T>
+            )}
+
+            <View style={styles.actions}>
+              <View style={styles.fill}>
+                <Button variant="outline" label="Batal" onPress={onClose} />
+              </View>
+              <View style={styles.fill}>
+                <Button
+                  label="Simpan"
+                  onPress={handleApply}
+                  disabled={!valid}
+                />
+              </View>
             </View>
           </View>
         </KeyboardAvoidingView>
       </View>
-    </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(14, 24, 52, 0.56)",
+  },
+  sheet: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderTopWidth: 1,
+    paddingHorizontal: 22,
+    paddingTop: 12,
+    paddingBottom: 28,
+    gap: 12,
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    elevation: 12,
+  },
+  handle: {
+    alignSelf: "center",
+    width: 44,
+    height: 4,
+    borderRadius: 2,
+    marginBottom: 4,
+  },
+  input: {
+    minHeight: 60,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    paddingHorizontal: 18,
+    fontSize: 28,
+    textAlign: "center",
+    fontVariant: ["tabular-nums"],
+  },
+  quickRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  quickChip: {
+    flexGrow: 1,
+    minWidth: 64,
+    minHeight: 44,
+    borderRadius: 999,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 14,
+  },
+  actions: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 6,
+  },
+  fill: {
+    flex: 1,
+  },
+});

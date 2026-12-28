@@ -25,7 +25,12 @@ function UntaiTabsContent() {
       <StatusBar style={p.night ? "light" : "dark"} />
       <Tabs
         backBehavior="history"
-        screenOptions={{ headerShown: false, tabBarHideOnKeyboard: true }}
+        screenOptions={{
+          headerShown: false,
+          tabBarHideOnKeyboard: true,
+          animation: "fade",
+          sceneStyle: { backgroundColor: p.bg },
+        }}
         tabBar={({ emitter, state, navigateToTab }) => {
           const current = state.routes[state.index];
           if (!current || current.name === "settings" || current.name === "qibla") {

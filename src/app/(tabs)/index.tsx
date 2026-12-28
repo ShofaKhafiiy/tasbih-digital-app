@@ -9,6 +9,7 @@ import { Alert, Modal, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import TargetSheet from "@/components/home/TargetSheet";
+import { Backdrop } from "@/components/untai/backdrop";
 import { BeadString } from "@/components/untai/beads";
 import {
   CompletionScreen,
@@ -85,6 +86,19 @@ export default function Home() {
     selectDhikr(d.id);
   }
 
+  function handleReset() {
+    if (count === 0) return;
+    Alert.alert("Reset hitungan?", "Hitungan saat ini akan dikembalikan ke 0.", [
+      { text: "Batal", style: "cancel" },
+      { text: "Reset", style: "destructive", onPress: reset },
+    ]);
+  }
+
+  function openTargetFromDhikr() {
+    setSheet(null);
+    setTimeout(() => setSheet("target"), 180);
+  }
+
   function closeCompletion(goNext: boolean) {
     setDone(false);
     setDismissed(true);
@@ -94,6 +108,7 @@ export default function Home() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }} edges={["top"]}>
+      <Backdrop />
       <TasbihTopBar
         next={next ? `${next.schedule.label} ${next.schedule.time}` : "Jadwal salat"}
         remaining={
@@ -114,6 +129,7 @@ export default function Home() {
           target={target}
           round={completed ? Math.max(rounds, 1) : rounds + 1}
           onUndo={undo}
+          onReset={handleReset}
           onTarget={() => setSheet("target")}
         />
       </BeadString>
@@ -124,7 +140,7 @@ export default function Home() {
           selectedId={dhikr.id}
           period={period}
           onSelect={choose}
-          onCustomTarget={() => setSheet("target")}
+          onCustomTarget={openTargetFromDhikr}
           onClose={() => setSheet(null)}
         />
         <TargetSheet

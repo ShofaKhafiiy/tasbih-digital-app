@@ -94,43 +94,112 @@ function Dot({ filled, size }: { filled: boolean; size: number }) {
   return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: filled ? wood[1] : "transparent", borderWidth: filled ? 0 : 1.2, borderColor: p.muted }} />;
 }
 
-/** Total hari ini dan grafik manik 7 hari (1 manik = 33 hitungan). */
+/** Total hari ini dan grafik manik 7 hari (1 manik = 33 hitungan) dengan kedalaman kartu. */
 export function HistorySummary({ count, rounds, week }: { count: number; rounds: number; week: { label: string; count: number; today?: boolean }[] }) {
+  const p = useUntai();
   return (
-    <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <T size={76} weight="black" maxFontSizeMultiplier={1}>{count}</T>
-        <View>
-          <T weight="bold">hitungan hari ini</T>
-          <T size={15}>dalam {rounds} putaran</T>
+    <View
+      style={{
+        gap: 14,
+        padding: 18,
+        borderRadius: 24,
+        backgroundColor: p.surface,
+        borderWidth: 1,
+        borderColor: p.line,
+        shadowColor: p.night ? "#000" : p.ink,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: p.night ? 0.28 : 0.08,
+        shadowRadius: 14,
+        elevation: 5,
+      }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+        <T size={68} weight="black" maxFontSizeMultiplier={1} style={{ lineHeight: 74, letterSpacing: -2 }}>
+          {count}
+        </T>
+        <View style={{ flex: 1, gap: 4 }}>
+          <T weight="bold" size={16}>hitungan hari ini</T>
+          <View style={{ alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: p.bg, borderWidth: 1, borderColor: p.line }}>
+            <T size={12} weight="semi">dalam {rounds} putaran</T>
+          </View>
         </View>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
-        {week.map((d) => (
-          <View key={d.label} accessible accessibilityLabel={`${d.label}, ${d.count} hitungan`} style={{ flex: 1, alignItems: "center", gap: 2 }}>
-            {Array.from({ length: Math.min(8, Math.ceil(d.count / 33)) }, (_, i) => <Dot key={i} filled size={12} />)}
-            <T size={12} weight={d.today ? "bold" : "regular"}>{d.label}</T>
-          </View>
-        ))}
+      <View style={{ flexDirection: "row", alignItems: "flex-end", paddingTop: 6, borderTopWidth: 1, borderTopColor: p.line }}>
+        {week.map((d) => {
+          const dots = Math.min(8, Math.ceil(d.count / 33));
+          return (
+            <View
+              key={d.label}
+              accessible
+              accessibilityLabel={`${d.label}, ${d.count} hitungan`}
+              style={{
+                flex: 1,
+                alignItems: "center",
+                gap: 3,
+                paddingVertical: 6,
+                borderRadius: 12,
+                backgroundColor: d.today ? p.bg : "transparent",
+                borderWidth: d.today ? 1 : 0,
+                borderColor: d.today ? p.line : "transparent",
+              }}
+            >
+              <View style={{ minHeight: 16, justifyContent: "flex-end", alignItems: "center", gap: 2 }}>
+                {dots === 0 ? (
+                  <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: p.line }} />
+                ) : (
+                  Array.from({ length: dots }, (_, i) => <Dot key={i} filled size={11} />)
+                )}
+              </View>
+              <T size={11} weight={d.today ? "bold" : "regular"} muted={!d.today}>
+                {d.label}
+              </T>
+            </View>
+          );
+        })}
       </View>
       <T size={12} muted>Satu manik di grafik sama dengan 33 hitungan</T>
     </View>
   );
 }
 
-/** Baris riwayat dengan 11 manik progres. */
+/** Baris riwayat berbentuk kartu ringan dengan 11 manik progres. */
 export function HistoryRow({ name, meta, count, target }: { name: string; meta: string; count: number; target: number }) {
   const p = useUntai();
-  const filled = count >= target ? 11 : Math.floor((count / target) * 11);
+  const done = count >= target;
+  const filled = done ? 11 : Math.floor((count / target) * 11);
   return (
-    <View accessible style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: p.line }}>
-      <View style={{ flexShrink: 1 }}>
+    <View
+      accessible
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 10,
+        paddingHorizontal: 14,
+        paddingVertical: 14,
+        marginBottom: 8,
+        borderRadius: 18,
+        backgroundColor: p.surface,
+        borderWidth: 1,
+        borderColor: p.line,
+        shadowColor: p.night ? "#000" : p.ink,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: p.night ? 0.2 : 0.05,
+        shadowRadius: 6,
+        elevation: 2,
+      }}
+    >
+      <View style={{ flexShrink: 1, gap: 2 }}>
         <T weight="bold">{name}</T>
-        <T size={13} muted>{meta}</T>
+        <T size={12} muted>{meta}</T>
       </View>
-      <View style={{ alignItems: "flex-end", gap: 4 }}>
-        <View style={{ flexDirection: "row", gap: 1 }}>{Array.from({ length: 11 }, (_, i) => <Dot key={i} size={11} filled={i < filled} />)}</View>
-        <T size={13} weight="semi">{count} dari {target}{count < target ? ", belum selesai" : ""}</T>
+      <View style={{ alignItems: "flex-end", gap: 5 }}>
+        <View style={{ flexDirection: "row", gap: 2 }}>
+          {Array.from({ length: 11 }, (_, i) => <Dot key={i} size={10} filled={i < filled} />)}
+        </View>
+        <T size={12} weight="semi" muted={!done}>
+          {count} dari {target}{!done ? " · belum selesai" : ""}
+        </T>
       </View>
     </View>
   );
