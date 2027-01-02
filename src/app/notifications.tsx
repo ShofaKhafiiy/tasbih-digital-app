@@ -5,7 +5,7 @@
 
 import { type Href, router } from "expo-router";
 import React, { useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import DhikrReminderCard from "@/components/notifications/DhikrReminderCard";
@@ -60,11 +60,12 @@ function NotificationsContent(): React.JSX.Element {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: p.bg }]} edges={["top", "bottom"]}>
       <Header title="Pengingat Ibadah" onBack={handleBack} />
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
+      <KeyboardAvoidingView style={styles.safe} behavior="padding">
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         <T size={13} muted style={styles.subtitle}>
           Atur pengingat waktu salat dan dzikir harian Anda dengan jam bebas.
         </T>
@@ -111,7 +112,8 @@ function NotificationsContent(): React.JSX.Element {
         <Pressable onPress={handleVersionTap} style={styles.footer}>
           <T size={12} muted>Tasbih Digital v{APP_CONFIG.VERSION}</T>
         </Pressable>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

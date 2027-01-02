@@ -5,7 +5,7 @@
 
 import { type Href, router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Field, Header, Segmented, T } from "@/components/untai/UntaiControls";
@@ -88,11 +88,12 @@ function PustakaFormContent() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: p.bg }]} edges={["top", "bottom"]}>
       <Header title={title} onBack={handleBack} />
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
+      <KeyboardAvoidingView style={styles.safe} behavior="padding">
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         <T size={13} muted style={styles.subtitle}>
           Disimpan di perangkat ini saja
         </T>
@@ -143,7 +144,8 @@ function PustakaFormContent() {
           disabled={!canSave}
           loading={saving}
         />
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

@@ -7,7 +7,6 @@ import { useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -89,9 +88,7 @@ function TargetSheetBody({
           onPress={onClose}
           accessibilityLabel="Tutup pengaturan target"
         />
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
+        <KeyboardAvoidingView behavior="padding">
           <View
             style={[
               styles.sheet,

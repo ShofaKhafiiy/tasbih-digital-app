@@ -1,10 +1,10 @@
 /**
- * @file Layar autentikasi pengguna (Masuk / Daftar) dengan desain Untai.
+ * @file Layar autentikasi pengguna (Masuk / Daftar) dengan desain Untai dan penanganan keyboard Android/iOS.
  * @layer App / Screens
  */
 
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
+import { Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Field, T } from "@/components/untai/UntaiControls";
@@ -22,6 +22,8 @@ import { validateAuthInput } from "@/utils/authValidation";
  */
 export default function LoginScreen() {
   const { signIn, signUp } = useAuth();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [mode, setMode] = useState<AuthFormMode>("signIn");
   const [email, setEmail] = useState("");
@@ -30,6 +32,22 @@ export default function LoginScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const scrollFormIntoView = () => {
+    if (scrollTimerRef.current !== null) clearTimeout(scrollTimerRef.current);
+    scrollTimerRef.current = setTimeout(() => {
+      scrollTimerRef.current = null;
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }, 80);
+  };
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener("keyboardDidShow", scrollFormIntoView);
+    return () => {
+      showSub.remove();
+      if (scrollTimerRef.current !== null) clearTimeout(scrollTimerRef.current);
+    };
+  }, []);
 
   function handleChangeMode(nextMode: AuthFormMode) {
     setMode(nextMode);
@@ -80,11 +98,14 @@ export default function LoginScreen() {
   return (
     <UntaiTheme period="subuh">
       <SafeAreaView style={styles.safe}>
-        <KeyboardAvoidingView
-          style={styles.flex}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+        <KeyboardAvoidingView style={styles.flex} behavior="padding">
+          <ScrollView
+            ref={scrollRef}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scroll}
+          >
             <View style={styles.necklaceWrap}>
               <Necklace />
             </View>
@@ -97,6 +118,7 @@ export default function LoginScreen() {
                 label="Nama tampilan (opsional)"
                 value={displayName}
                 onChangeText={setDisplayName}
+                onFocus={scrollFormIntoView}
               />
             )}
             <Field
@@ -108,6 +130,7 @@ export default function LoginScreen() {
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="email"
+              onFocus={scrollFormIntoView}
             />
             <Field
               label="Kata sandi"
@@ -116,6 +139,7 @@ export default function LoginScreen() {
               onChangeText={setPassword}
               secureTextEntry
               autoCapitalize="none"
+              onFocus={scrollFormIntoView}
             />
             {errorMessage && (
               <T color={UNTAI_PALETTES.subuh.danger} accessibilityRole="alert">
@@ -148,6 +172,6 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: UNTAI_PALETTES.subuh.bg },
   flex: { flex: 1 },
-  scroll: { padding: 24, gap: 14, flexGrow: 1 },
+  scroll: { padding: 24, paddingBottom: 32, gap: 14, flexGrow: 1 },
   necklaceWrap: { alignItems: "center" },
 });
