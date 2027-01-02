@@ -6,7 +6,7 @@
 import type { Dhikr } from "@/types/dhikr";
 
 /** Dzikir bawaan yang tersedia di beranda, pustaka, dan layar hitung. */
-export const DHIKR_LIST: Dhikr[] = [
+export const DHIKR_LIST: readonly Dhikr[] = [
   {
     id: "subhanallah",
     name: "Subhanallah",
@@ -79,4 +79,4 @@ export const DHIKR_LIST: Dhikr[] = [
     kind: "dzikr",
     source: "builtin",
   },
-];
+] as const;

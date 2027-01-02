@@ -4,17 +4,22 @@
  */
 
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Necklace } from "@/components/untai/beads";
-import { Button, Field, T } from "@/components/untai/controls";
-import { palettes, UntaiTheme } from "@/components/untai/theme";
+import { Button, Field, T } from "@/components/untai/UntaiControls";
+import { Necklace } from "@/components/untai/UntaiOrnamentBeads";
+import { UNTAI_PALETTES } from "@/constants";
 import { useAuth } from "@/context/AuthContext";
+import { UntaiTheme } from "@/context/UntaiThemeContext";
 import type { AuthFormMode } from "@/types";
 import { validateAuthInput } from "@/utils/authValidation";
 
-/** Layar masuk dan pendaftaran akun terhubung dengan `AuthContext`. */
+/**
+ * Layar masuk dan pendaftaran akun yang terhubung dengan `AuthContext`.
+ *
+ * @returns Elemen JSX layar autentikasi.
+ */
 export default function LoginScreen() {
   const { signIn, signUp } = useAuth();
 
@@ -34,14 +39,7 @@ export default function LoginScreen() {
 
   async function handleSubmit() {
     if (isSubmitting) return;
-
-    const validation = validateAuthInput({
-      mode,
-      email,
-      password,
-      displayName,
-    });
-
+    const validation = validateAuthInput({ mode, email, password, displayName });
     if (!validation.valid) {
       setInfoMessage(null);
       setErrorMessage(validation.error);
@@ -54,13 +52,8 @@ export default function LoginScreen() {
 
     try {
       if (mode === "signIn") {
-        const result = await signIn({
-          email: validation.sanitizedEmail,
-          password,
-        });
-        if (result.error) {
-          setErrorMessage(result.error);
-        }
+        const result = await signIn({ email: validation.sanitizedEmail, password });
+        if (result.error) setErrorMessage(result.error);
         return;
       }
 
@@ -69,12 +62,10 @@ export default function LoginScreen() {
         password,
         displayName: validation.sanitizedDisplayName,
       });
-
       if (result.error) {
         setErrorMessage(result.error);
         return;
       }
-
       setInfoMessage(
         "Pendaftaran berhasil. Jika verifikasi email aktif, periksa kotak masuk Anda lalu masuk.",
       );
@@ -88,16 +79,13 @@ export default function LoginScreen() {
 
   return (
     <UntaiTheme period="subuh">
-      <SafeAreaView style={{ flex: 1, backgroundColor: palettes.subuh.bg }}>
+      <SafeAreaView style={styles.safe}>
         <KeyboardAvoidingView
-          style={{ flex: 1 }}
+          style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: 24, gap: 14, flexGrow: 1 }}
-          >
-            <View style={{ alignItems: "center" }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+            <View style={styles.necklaceWrap}>
               <Necklace />
             </View>
             <T size={30} weight="black">
@@ -118,6 +106,7 @@ export default function LoginScreen() {
               onChangeText={setEmail}
               keyboardType="email-address"
               autoCapitalize="none"
+              autoCorrect={false}
               autoComplete="email"
             />
             <Field
@@ -129,7 +118,7 @@ export default function LoginScreen() {
               autoCapitalize="none"
             />
             {errorMessage && (
-              <T color={palettes.subuh.danger} accessibilityRole="alert">
+              <T color={UNTAI_PALETTES.subuh.danger} accessibilityRole="alert">
                 {errorMessage}
               </T>
             )}
@@ -147,9 +136,7 @@ export default function LoginScreen() {
                   ? "Belum punya akun? Daftar"
                   : "Sudah punya akun? Masuk"
               }
-              onPress={() =>
-                handleChangeMode(mode === "signIn" ? "signUp" : "signIn")
-              }
+              onPress={() => handleChangeMode(mode === "signIn" ? "signUp" : "signIn")}
             />
           </ScrollView>
         </KeyboardAvoidingView>
@@ -157,3 +144,10 @@ export default function LoginScreen() {
     </UntaiTheme>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: UNTAI_PALETTES.subuh.bg },
+  flex: { flex: 1 },
+  scroll: { padding: 24, gap: 14, flexGrow: 1 },
+  necklaceWrap: { alignItems: "center" },
+});

@@ -11,3 +11,4 @@ export * from "./prayer";
 export * from "./session";
 export * from "./settings";
 export * from "./notification";
+export * from "./untai";

@@ -1,5 +1,5 @@
 /**
- * @file Service pembungkus expo-notifications, expo-device, expo-constants, dan expo-clipboard.
+ * @file Layanan izin, channel Android, registrasi ExponentPushToken, clipboard, dan listener siklus hidup notifikasi.
  * @layer Services
  */
 
@@ -13,29 +13,14 @@ import { Platform } from "react-native";
 
 import { NOTIFICATION_CONFIG } from "@/constants/config";
 import type {
-  LocalReminderMode,
-  NormalizedNotificationMessage,
-  NotificationDeviceStatus,
-  NotificationPermissionState,
-  PushRegistrationResult,
-  ScheduledDailyDhikrResult,
-  ScheduledLocalReminder,
+  NormalizedNotificationMessage, NotificationDeviceStatus,
+  NotificationPermissionState, PushRegistrationResult,
 } from "@/types";
-import type { DhikrReminderSlot, FlexibleReminderSetting } from "@/types/settings";
-import {
-  buildDailyDhikrSlotContent,
-  buildFlexibleReminderContent,
-  buildLocalReminderContent,
-  getDefaultLocalReminderRoute,
-} from "@/utils/notificationRouting";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
+    shouldShowAlert: true, shouldPlaySound: true, shouldSetBadge: false,
+    shouldShowBanner: true, shouldShowList: true,
   }),
 });
 
@@ -62,7 +47,24 @@ function normalizeNotification(notification: Notifications.Notification): Normal
   };
 }
 
-/** Membaca status perangkat fisik dan izin notifikasi saat ini tanpa memunculkan dialog OS. */
+function isAndroidExpoGo(): boolean {
+  return Platform.OS === "android" && isRunningInExpoGo();
+}
+
+/**
+ * Mengembalikan ID channel Android untuk notifikasi push/dzikir.
+ *
+ * @returns ID channel pada Android, atau `undefined` pada platform lain.
+ */
+export function getAndroidChannelId(): string | undefined {
+  return Platform.OS === "android" ? NOTIFICATION_CONFIG.PUSH_CHANNEL_ID : undefined;
+}
+
+/**
+ * Membaca status perangkat fisik dan izin notifikasi saat ini tanpa memunculkan dialog OS.
+ *
+ * @returns Objek status `isPhysicalDevice` dan `permissionStatus`.
+ */
 export async function getNotificationDeviceStatus(): Promise<NotificationDeviceStatus> {
   const isPhysicalDevice = Device.isDevice;
   try {
@@ -74,11 +76,11 @@ export async function getNotificationDeviceStatus(): Promise<NotificationDeviceS
   }
 }
 
-function isAndroidExpoGo(): boolean {
-  return Platform.OS === "android" && isRunningInExpoGo();
-}
-
-/** Menyiapkan channel notifikasi Android (Android 8.0+) dengan prioritas tinggi. */
+/**
+ * Menyiapkan channel notifikasi Android (Android 8.0+) dengan prioritas tinggi.
+ *
+ * @returns `true` bila channel berhasil dibuat, atau `false` bila dilewati/gagal.
+ */
 export async function setupPushNotificationChannel(): Promise<boolean> {
   if (Platform.OS !== "android" || isAndroidExpoGo()) return false;
   try {
@@ -94,7 +96,11 @@ export async function setupPushNotificationChannel(): Promise<boolean> {
   }
 }
 
-/** Memeriksa dan meminta izin notifikasi perangkat tanpa melempar error ke UI. */
+/**
+ * Memeriksa dan meminta izin notifikasi perangkat tanpa melempar error ke UI.
+ *
+ * @returns Status izin notifikasi (`"granted"`, `"denied"`, atau `"undetermined"`).
+ */
 export async function ensureNotificationPermission(): Promise<NotificationPermissionState> {
   try {
     const existing = await Notifications.getPermissionsAsync();
@@ -107,50 +113,43 @@ export async function ensureNotificationPermission(): Promise<NotificationPermis
   }
 }
 
-/** Menjalankan 3-way handshake registrasi ExponentPushToken: perangkat fisik, channel, izin, dan projectId. */
+/**
+ * Menyiapkan channel Android lalu memastikan izin notifikasi sudah berstatus `granted`.
+ *
+ * @throws Error bila pengguna belum memberikan izin notifikasi.
+ */
+export async function ensureChannelAndGrantedPermission(): Promise<void> {
+  await setupPushNotificationChannel();
+  const permissionStatus = await ensureNotificationPermission();
+  if (permissionStatus !== "granted") {
+    throw new Error("Izin notifikasi belum diberikan. Aktifkan izin terlebih dahulu.");
+  }
+}
+
+/**
+ * Menjalankan registrasi `ExponentPushToken` dengan validasi perangkat fisik, channel, izin, dan `projectId`.
+ *
+ * @returns Hasil registrasi token push beserta pesan error aman bila gagal.
+ */
 export async function registerForPushNotificationsAsync(): Promise<PushRegistrationResult> {
   const isPhysicalDevice = Device.isDevice;
   let permissionStatus: NotificationPermissionState = "undetermined";
   try {
     await setupPushNotificationChannel();
     if (!isPhysicalDevice) {
-      return {
-        token: null,
-        permissionStatus,
-        isPhysicalDevice: false,
-        errorMessage: "Push token jarak jauh hanya tersedia di perangkat fisik, bukan emulator/simulator.",
-      };
+      return { token: null, permissionStatus, isPhysicalDevice: false, errorMessage: "Push token jarak jauh hanya tersedia di perangkat fisik, bukan emulator/simulator." };
     }
-
     if (isAndroidExpoGo()) {
-      return {
-        token: null,
-        permissionStatus,
-        isPhysicalDevice: true,
-        errorMessage: "Push jarak jauh Android tidak tersedia di Expo Go. Gunakan Standalone APK untuk menguji remote push.",
-      };
+      return { token: null, permissionStatus, isPhysicalDevice: true, errorMessage: "Push jarak jauh Android tidak tersedia di Expo Go. Gunakan Standalone APK untuk menguji remote push." };
     }
-
     permissionStatus = await ensureNotificationPermission();
     if (permissionStatus !== "granted") {
-      return {
-        token: null,
-        permissionStatus,
-        isPhysicalDevice: true,
-        errorMessage: "Izin notifikasi ditolak. Aktifkan izin notifikasi di pengaturan perangkat.",
-      };
+      return { token: null, permissionStatus, isPhysicalDevice: true, errorMessage: "Izin notifikasi ditolak. Aktifkan izin notifikasi di pengaturan perangkat." };
     }
-
     const projectId = getEasProjectId();
     if (projectId === undefined) {
-      return {
-        token: null,
-        permissionStatus,
-        isPhysicalDevice: true,
-        errorMessage: "projectId EAS belum dikonfigurasi di app.json (extra.eas.projectId).",
-      };
+      return { token: null, permissionStatus, isPhysicalDevice: true, errorMessage: "projectId EAS belum dikonfigurasi di app.json (extra.eas.projectId)." };
     }
-
     const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
     return { token: tokenResponse.data, permissionStatus, isPhysicalDevice: true, errorMessage: null };
   } catch (error) {
@@ -159,123 +158,12 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
   }
 }
 
-function buildLocalTrigger(mode: LocalReminderMode, delaySeconds: number): Notifications.NotificationTriggerInput {
-  const channelId = Platform.OS === "android" ? NOTIFICATION_CONFIG.PUSH_CHANNEL_ID : undefined;
-  if (mode === "instant") return null;
-  if (mode === "delayed") {
-    return {
-      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-      seconds: Math.max(1, Math.floor(delaySeconds)),
-      repeats: false,
-      ...(channelId !== undefined ? { channelId } : {}),
-    };
-  }
-  return {
-    type: Notifications.SchedulableTriggerInputTypes.DAILY,
-    hour: NOTIFICATION_CONFIG.DAILY_DHIKR_HOUR,
-    minute: NOTIFICATION_CONFIG.DAILY_DHIKR_MINUTE,
-    ...(channelId !== undefined ? { channelId } : {}),
-  };
-}
-
-/** Menjadwalkan pengingat dzikir harian (`morning` atau `evening`) pada jam & menit pilihan pengguna. */
-export async function scheduleDailyDhikrSlotReminder(
-  slot: DhikrReminderSlot,
-  hour: number,
-  minute: number,
-): Promise<ScheduledDailyDhikrResult> {
-  await setupPushNotificationChannel();
-  const permissionStatus = await ensureNotificationPermission();
-  if (permissionStatus !== "granted") {
-    throw new Error("Izin notifikasi belum diberikan. Aktifkan izin terlebih dahulu.");
-  }
-  const channelId = Platform.OS === "android" ? NOTIFICATION_CONFIG.PUSH_CHANNEL_ID : undefined;
-  const content = buildDailyDhikrSlotContent(slot, hour, minute);
-  const id = await Notifications.scheduleNotificationAsync({
-    content: {
-      title: content.title,
-      body: content.body,
-      sound: "default",
-      data: { screen: content.targetRoute, source: `daily-dhikr-${slot}` },
-    },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, ...(channelId !== undefined ? { channelId } : {}) },
-  });
-  return { id, hour, minute };
-}
-
-/** Menjadwalkan satu pengingat fleksibel untuk semua hari terpilih. */
-export async function scheduleFlexibleReminder(
-  item: Pick<FlexibleReminderSetting, "id" | "label" | "hour" | "minute" | "days" | "dhikrId">,
-): Promise<string[]> {
-  await setupPushNotificationChannel();
-  const permissionStatus = await ensureNotificationPermission();
-  if (permissionStatus !== "granted") {
-    throw new Error("Izin notifikasi belum diberikan. Aktifkan izin terlebih dahulu.");
-  }
-  const channelId = Platform.OS === "android" ? NOTIFICATION_CONFIG.PUSH_CHANNEL_ID : undefined;
-  const content = buildFlexibleReminderContent(item);
-  const ids: string[] = [];
-  for (const weekday of item.days) {
-    const id = await Notifications.scheduleNotificationAsync({
-      content: {
-        title: content.title,
-        body: content.body,
-        sound: "default",
-        data: { screen: content.targetRoute, source: `flex-${item.id}` },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
-        weekday,
-        hour: item.hour,
-        minute: item.minute,
-        ...(channelId !== undefined ? { channelId } : {}),
-      },
-    });
-    ids.push(id);
-  }
-  return ids;
-}
-
-/** Membatalkan beberapa notifikasi lokal terjadwal sekaligus. */
-export async function cancelLocalReminderIds(notificationIds: string[]): Promise<void> {
-  for (const id of notificationIds) {
-    try {
-      await Notifications.cancelScheduledNotificationAsync(id);
-    } catch (error) {
-      console.warn("[pushNotificationService.cancelLocalReminderIds]", error);
-    }
-  }
-}
-
-/** Menjadwalkan notifikasi lokal berdasarkan mode: `instant`, `delayed`, atau `daily`. */
-export async function scheduleLocalReminder(
-  mode: LocalReminderMode,
-  customDelaySeconds: number = NOTIFICATION_CONFIG.DEFAULT_DELAY_SECONDS,
-): Promise<ScheduledLocalReminder> {
-  await setupPushNotificationChannel();
-  const permissionStatus = await ensureNotificationPermission();
-  if (permissionStatus !== "granted") {
-    throw new Error("Izin notifikasi belum diberikan. Aktifkan izin terlebih dahulu.");
-  }
-  const content = buildLocalReminderContent(mode, customDelaySeconds);
-  const id = await Notifications.scheduleNotificationAsync({
-    content: { title: content.title, body: content.body, sound: "default", data: { screen: getDefaultLocalReminderRoute(mode), source: `local-${mode}` } },
-    trigger: buildLocalTrigger(mode, customDelaySeconds),
-  });
-  return { id, mode, title: content.title, scheduledAt: Date.now() };
-}
-
-/** Membatalkan satu notifikasi lokal terjadwal berdasarkan identifier-nya. */
-export async function cancelLocalReminderById(notificationId: string): Promise<void> {
-  try {
-    await Notifications.cancelScheduledNotificationAsync(notificationId);
-  } catch (error) {
-    console.error("[pushNotificationService.cancelLocalReminderById]", error);
-    throw error;
-  }
-}
-
-/** Menyalin ExponentPushToken ke clipboard perangkat. */
+/**
+ * Menyalin `ExponentPushToken` ke clipboard perangkat.
+ *
+ * @param token - String `ExponentPushToken` yang akan disalin.
+ * @returns `true` bila berhasil disalin ke clipboard, selain itu `false`.
+ */
 export async function copyPushTokenToClipboard(token: string): Promise<boolean> {
   try {
     await Clipboard.setStringAsync(token);
@@ -286,19 +174,33 @@ export async function copyPushTokenToClipboard(token: string): Promise<boolean> 
   }
 }
 
-/** Berlangganan notifikasi yang masuk saat aplikasi berada di Foreground. */
+/**
+ * Berlangganan notifikasi yang masuk saat aplikasi berada di foreground.
+ *
+ * @param handler - Callback penerima pesan notifikasi yang telah dinormalisasi.
+ * @returns Fungsi cleanup untuk mencabut langganan listener (`.remove()`).
+ */
 export function subscribeForegroundNotification(handler: (message: NormalizedNotificationMessage) => void): () => void {
-  const sub = Notifications.addNotificationReceivedListener((notification) => handler(normalizeNotification(notification)));
+  const sub = Notifications.addNotificationReceivedListener((n) => handler(normalizeNotification(n)));
   return () => sub.remove();
 }
 
-/** Berlangganan ketukan pengguna pada notifikasi (Background/Foreground). */
+/**
+ * Berlangganan ketukan pengguna pada notifikasi (background/foreground).
+ *
+ * @param handler - Callback penerima pesan notifikasi yang diketuk.
+ * @returns Fungsi cleanup untuk mencabut langganan listener (`.remove()`).
+ */
 export function subscribeNotificationResponse(handler: (message: NormalizedNotificationMessage) => void): () => void {
-  const sub = Notifications.addNotificationResponseReceivedListener((response) => handler(normalizeNotification(response.notification)));
+  const sub = Notifications.addNotificationResponseReceivedListener((r) => handler(normalizeNotification(r.notification)));
   return () => sub.remove();
 }
 
-/** Mengambil respons notifikasi terakhir saat aplikasi dibuka dari kondisi Cold-Start. */
+/**
+ * Mengambil respons notifikasi terakhir saat aplikasi dibuka dari kondisi cold-start.
+ *
+ * @returns Pesan notifikasi ternormalisasi, atau `null` bila tidak ada.
+ */
 export async function getInitialNotificationResponse(): Promise<NormalizedNotificationMessage | null> {
   try {
     const response = await Notifications.getLastNotificationResponseAsync();

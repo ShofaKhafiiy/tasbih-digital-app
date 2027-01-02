@@ -19,7 +19,7 @@ Dokumen ini menetapkan kontrak teknis mandiri bagi stack React Native, Expo, dan
 ### 1.2 Pemrograman Asinkron dan Kontrak REST API
 - **Eksekusi Asinkron:** Operasi jaringan dan I/O dijalankan secara non-blocking menggunakan fungsi `async`/`await`, konstruktor `new Promise<T>((resolve, reject) => ...)`, serta rantai `.then()`.
 - **Komunikasi HTTP (`fetch`):** Permintaan ke endpoint eksternal memakai `fetch()` dengan metode HTTP standar (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), header, token otorisasi, dan body JSON sesuai kebutuhan operasi.
-- **Kontrak Pembungkus Layanan:** Seluruh fungsi pemanggilan API di `src/services/` mengembalikan kontrak generik `ApiResponse<T>` (`{ success: boolean; data: T; message: string }`) sehingga lapisan UI menerima bentuk respons yang konsisten.
+- **Kontrak Pembungkus Layanan:** Seluruh fungsi pemanggilan layanan di `src/services/` mengembalikan kontrak eksplisit yang terpusat di `src/types/` — baik `ApiResponse<T>` (`{ success: boolean; data: T; message: string }`) maupun kontrak hasil domain bertipe ketat (mis. `PrayerScheduleResult`, `AuthActionResult`, `PushRegistrationResult`).
 
 ### 1.3 Autentikasi, Cloud CRUD, dan Guard Navigasi (Supabase)
 - **Klien Supabase & Adaptor Penyimpanan:** `@supabase/supabase-js` diinisialisasi sebagai *singleton* di `src/services/` dengan `persistSession: true`, `detectSessionInUrl: false`, serta `ExpoSecureStoreAdapter` (`getItem`, `setItem`, `removeItem` berbasis `expo-secure-store`).
@@ -35,9 +35,9 @@ Dokumen ini menetapkan kontrak teknis mandiri bagi stack React Native, Expo, dan
 - **Operasi Cloud CRUD (`supabase`):** Kueri tipe-aman memakai antarmuka berantai `supabase.from('<table>').select(...)`, `.order(...)`, `.insert(...)`, `.update(...)`, dan `.delete(...)`.
 
 ### 1.4 Akses Perangkat Native (Expo Device Access)
-- **Lokasi / GPS (`expo-location`):** Meminta izin foreground melalui `Location.requestForegroundPermissionsAsync()` dan mengambil koordinat terkini melalui `Location.getCurrentPositionAsync()` hanya ketika status izin adalah `"granted"`.
-- **Pemilih Dokumen (`expo-document-picker`):** Memanggil `DocumentPicker.getDocumentAsync(options)` (mendukung opsi seperti `multiple`, `type`, `copyToCacheDirectory`, `base64`) tanpa izin eksplisit OS dan memeriksa hasil diskriminatif `!result.canceled`.
-- **Kamera (`expo-camera`):** Memeriksa serta meminta izin melalui hook `useCameraPermissions()` (`[permission, requestPermission]`), lalu merender komponen `<CameraView>` dengan properti `facing` dan ukuran tata letak eksplisit (`flex: 1`) hanya setelah `permission.granted` bernilai `true`.
+- **Lokasi / GPS (`expo-location`):** Meminta izin foreground melalui `Location.requestForegroundPermissionsAsync()` dan mengambil koordinat terkini melalui `Location.getCurrentPositionAsync()` hanya ketika status izin adalah `"granted"`, disertai reverse geocoding kota untuk label jadwal salat adaptif.
+- **Magnetometer / Kompas Kiblat (`expo-sensors`):** Membaca sudut orientasi perangkat melalui `Magnetometer.addListener()` dengan interval terpusat (`QIBLA_CONFIG.MAGNETOMETER_INTERVAL_MS`), serta wajib memanggil `.remove()` saat layar kehilangan fokus atau di-unmount.
+- **Haptik (`expo-haptics`):** Memberikan umpan balik getar ringan saat menghitung tasbih atau berganti dzikir sesuai preferensi `hapticsEnabled`.
 
 ### 1.5 Notifikasi Lokal dan Push Jarak Jauh (`expo-notifications`)
 - **Handler Latar Depan:** Konfigurasi `Notifications.setNotificationHandler({ handleNotification })` di tingkat modul untuk menentukan tampilan spanduk (`shouldShowAlert` / perilaku tampilan), suara (`shouldPlaySound`), dan lencana (`shouldSetBadge`) saat aplikasi aktif.
@@ -63,7 +63,7 @@ Dokumen ini menetapkan kontrak teknis mandiri bagi stack React Native, Expo, dan
 Seluruh struktur data didefinisikan menggunakan `interface`, `type`, *union type* (`|`), properti opsional (`?`), `readonly`, dan `as const` tanpa tipe `any`:
 - **Respons Generik API:** `ApiResponse<T>` (`success: boolean`, `data: T`, `message: string`).
 - **Kontrak Autentikasi:** `AuthCredentials` (`email`, `password`), `SignUpPayload` (`email`, `password`, metadata opsional), `AuthUser`, dan `AuthContextValue`.
-- **Kontrak Izin & Perangkat:** `PermissionResponse` / `PermissionStatus` (`"granted" | "denied" | "undetermined"`), `LocationObject` & `LocationObjectCoords` (`latitude`, `longitude`, `accuracy`), serta union type `DocumentPickerResult` (`DocumentPickerSuccessResult` dengan `assets: DocumentPickerAsset[]` meliputi `name`, `size`, `mimeType`, `uri` vs `DocumentPickerCanceledResult`).
+- **Kontrak Izin & Perangkat:** `PermissionResponse` / `PermissionStatus` (`"granted" | "denied" | "undetermined"`), `DeviceLocationData` (`latitude`, `longitude`, `accuracy`, `timestamp`), dan `CompassReading` (`headingDeg`, `isAvailable`).
 - **Kontrak Push Notification:** `ExponentPushToken[...]` dan payload HTTP POST ke `https://exp.host/--/api/v2/push/send` (`to`, `title`, `body`, `sound`, `data`).
 
 ### 2.2 Batas Persistensi Tiga Tingkat (*Local Storage Boundary*)
@@ -105,8 +105,8 @@ Seluruh struktur data didefinisikan menggunakan `interface`, `type`, *union type
 | Kredensial autentikasi tidak valid | Terminal | Kembalikan pesan error ramah dari respons Supabase Auth di UI tanpa mencetak token atau kata sandi ke log. |
 | Sesi JWT kedaluwarsa atau token tidak ditemukan | Terminal | Hapus sesi aktif, perbarui `AuthContext` menjadi `user: null`, dan biarkan *Route Protection Guard* mengalihkan ke `/(auth)/login`. |
 | Pelanggaran atau penolakan RLS Supabase | Terminal | Kembalikan array kosong atau respons penolakan izin dari Postgres; tampilkan pesan kegagalan akses data tanpa membocorkan struktur tabel. |
-| Status izin perangkat `denied` / `undetermined` | Terminal (memerlukan aksi izin pengguna) | Hentikan akses fitur perangkat (`location`, `camera`, `notifications`), tampilkan umpan balik penolakan izin atau tombol permintaan ulang izin. |
-| `DocumentPickerCanceledResult` (`canceled === true`) | Terminal (dibatalkan pengguna) | Jangan ubah state dokumen aktif; keluar secara normal (*early return*) tanpa menampilkan error. |
+| Status izin perangkat `denied` / `undetermined` | Terminal (memerlukan aksi izin pengguna) | Hentikan akses fitur perangkat (`location`, `notifications`), tampilkan umpan balik penolakan izin atau tombol permintaan ulang izin. |
+| Sensor magnetometer tidak tersedia | Terminal | Hentikan langganan sensor kompas secara aman dan tampilkan pesan ketersediaan sensor di layar Kiblat. |
 | Pengambilan `ExponentPushToken` pada emulator/simulator | Terminal | `Device.isDevice === false` menghentikan permintaan token secara aman dan memberi tahu bahwa notifikasi push jarak jauh memerlukan perangkat fisik. |
 | Muatan notifikasi tidak memiliki rute tujuan valid | Terminal | Tangani payload di dispatcher secara aman dan arahkan ke rute beranda default agar aplikasi tidak gagal navigasi. |
 
@@ -125,7 +125,7 @@ Seluruh struktur data didefinisikan menggunakan `interface`, `type`, *union type
   - Kunci Akun Layanan Firebase (Admin SDK JSON): diunggah satu kali ke kredensial EAS (*EAS Credentials*) dan **dilarang** disertakan di dalam kode sumber atau bundel aplikasi.
 
 ### 5.3 Antarmuka Perangkat Keras Terkelola
-- **GPS / Lokasi (`expo-location`):** Pengambilan koordinat foreground (`latitude`, `longitude`, `accuracy`).
-- **Penyimpanan Dokumen (`expo-document-picker`):** Akses berkas lokal pengguna (`name`, `size`, `mimeType`, `uri`).
-- **Kamera (`expo-camera`):** Pratinjau kamera depan/belakang berbasis `<CameraView>`.
-- **Sistem Notifikasi & Perangkat (`expo-notifications`, `expo-device`, `expo-constants`, `expo-clipboard`):** Verifikasi perangkat fisik, saluran notifikasi Android (`AndroidImportance.MAX`), penjadwalan lokal, pengambilan `ExponentPushToken`, serta perutean payload lintas siklus hidup aplikasi.
+- **GPS / Lokasi (`expo-location`):** Pengambilan koordinat foreground (`latitude`, `longitude`, `accuracy`) dan reverse geocoding nama kota.
+- **Sensor Magnetometer (`expo-sensors`):** Pembacaan arah utara magnetik real-time untuk perhitungan sudut Kompas Kiblat.
+- **Umpan Balik Haptik (`expo-haptics`):** Getaran ringan pada ketukan manik dan penanda selesai putaran.
+- **Sistem Notifikasi & Perangkat (`expo-notifications`, `expo-device`, `expo-constants`, `expo-clipboard`):** Verifikasi perangkat fisik, saluran notifikasi Android (`AndroidImportance.MAX`), penjadwalan lokal & fleksibel, pengambilan `ExponentPushToken`, serta perutean payload lintas siklus hidup aplikasi.

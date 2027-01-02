@@ -6,10 +6,9 @@
 import { Tabs } from "expo-router/js-tabs";
 import { StatusBar } from "expo-status-bar";
 
-import { TabBar, type TabKey } from "@/components/untai/controls";
-import UntaiTabsTheme from "@/components/untai/UntaiTabsTheme";
-import { useUntai } from "@/components/untai/theme";
-import { PrayerScheduleProvider } from "@/context/PrayerScheduleContext";
+import { TabBar } from "@/components/untai/UntaiTabBar";
+import { UntaiTabsTheme, useUntai } from "@/context/UntaiThemeContext";
+import type { TabKey } from "@/types";
 
 const ROUTES: Record<TabKey, string> = {
   tasbih: "index",
@@ -37,16 +36,12 @@ function UntaiTabsContent() {
             return null;
           }
           const active =
-            (Object.keys(ROUTES) as TabKey[]).find(
-              (k) => ROUTES[k] === current.name,
-            ) ?? "tasbih";
+            (Object.keys(ROUTES) as TabKey[]).find((k) => ROUTES[k] === current.name) ?? "tasbih";
           return (
             <TabBar
               active={active}
               onPress={(k) => {
-                const targetRoute = state.routes.find(
-                  (r) => r.name === ROUTES[k],
-                );
+                const targetRoute = state.routes.find((r) => r.name === ROUTES[k]);
                 if (!targetRoute) return;
                 const event = emitter.emit({
                   type: "tabPress",
@@ -71,13 +66,15 @@ function UntaiTabsContent() {
   );
 }
 
-/** Membungkus tab dengan provider jadwal salat dan tema dinamis Untai. */
+/**
+ * Membungkus navigator tab utama dengan tema dinamis lima waktu salat Untai.
+ *
+ * @returns Elemen navigator tab terbungkus `UntaiTabsTheme`.
+ */
 export default function TabsLayout() {
   return (
-    <PrayerScheduleProvider>
-      <UntaiTabsTheme>
-        <UntaiTabsContent />
-      </UntaiTabsTheme>
-    </PrayerScheduleProvider>
+    <UntaiTabsTheme>
+      <UntaiTabsContent />
+    </UntaiTabsTheme>
   );
 }

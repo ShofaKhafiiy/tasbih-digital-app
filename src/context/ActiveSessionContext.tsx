@@ -5,12 +5,7 @@
 
 import * as Haptics from "expo-haptics";
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
 } from "react";
 import type { ReactNode } from "react";
 
@@ -61,7 +56,12 @@ function triggerHaptic(task: Promise<void>) {
   });
 }
 
-/** Provider state sesi tasbih aktif beserta persistensi terisolasi per akun ke AsyncStorage. */
+/**
+ * Provider state sesi tasbih aktif beserta persistensi terisolasi per akun ke AsyncStorage.
+ *
+ * @param props - Komponen anak yang menerima state sesi aktif.
+ * @returns Elemen Context Provider sesi tasbih aktif.
+ */
 export function ActiveSessionProvider({ children }: { children: ReactNode }) {
   const { user, isLoading: authLoading } = useAuth();
   const { customItems, getById, hydrated: customHydrated } = useCustomContent();
@@ -202,10 +202,17 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
     }
   }, [active.completed, active.count, active.dhikrId, active.target, active.startedAt, addSession, hapticsEnabled, autoReset, reset]);
 
+  const value = useMemo<ActiveSessionContextValue>(
+    () => ({
+      hydrated, dhikr, count: active.count, target: active.target,
+      completed: active.completed, startedAt: active.startedAt,
+      increment, undo, reset, finish, selectDhikr, setTarget,
+    }),
+    [active.completed, active.count, active.startedAt, active.target, dhikr, finish, hydrated, increment, reset, selectDhikr, setTarget, undo],
+  );
+
   return (
-    <ActiveSessionContext.Provider
-      value={{ hydrated, dhikr, count: active.count, target: active.target, completed: active.completed, startedAt: active.startedAt, increment, undo, reset, finish, selectDhikr, setTarget }}
-    >
+    <ActiveSessionContext.Provider value={value}>
       {children}
     </ActiveSessionContext.Provider>
   );

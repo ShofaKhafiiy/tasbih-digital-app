@@ -23,7 +23,12 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-/** Provider tema yang menyediakan `scheme`, `colors`, dan `isDark` ke seluruh pohon UI. */
+/**
+ * Provider tema yang menyediakan `scheme`, `colors`, dan `isDark` ke seluruh pohon UI.
+ *
+ * @param props - Komponen anak yang menerima palet tema aktif.
+ * @returns Elemen Context Provider tema.
+ */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const systemScheme = useColorScheme();
   const { themeMode } = useSettings();

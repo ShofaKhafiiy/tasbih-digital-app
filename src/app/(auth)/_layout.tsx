@@ -7,7 +7,11 @@ import { Stack } from "expo-router";
 
 import { useTheme } from "@/context/ThemeContext";
 
-/** Navigator Stack untuk layar login dan pendaftaran akun. */
+/**
+ * Navigator Stack untuk layar login dan pendaftaran akun.
+ *
+ * @returns Elemen navigator Stack grup `(auth)`.
+ */
 export default function AuthLayout() {
   const { colors } = useTheme();
 

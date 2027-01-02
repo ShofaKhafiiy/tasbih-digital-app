@@ -6,7 +6,7 @@
 import type { Dhikr } from "@/types/dhikr";
 
 /** Doa bawaan. Teks Arab disalin persis dari rujukan umum Hisnul Muslim/Kemenag. */
-export const DOA_LIST: Dhikr[] = [
+export const DOA_LIST: readonly Dhikr[] = [
   {
     id: "doa-sebelum-makan",
     name: "Doa sebelum makan",
@@ -70,4 +70,4 @@ export const DOA_LIST: Dhikr[] = [
     kind: "doa",
     source: "builtin",
   },
-];
+] as const;

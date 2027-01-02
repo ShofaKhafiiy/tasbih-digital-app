@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   ACTIVE_SESSION: "@tasbih/active/v1",
   SESSIONS: "@tasbih/sessions/v1",
   SETTINGS: "@tasbih/settings/v1",
+  CUSTOM_CONTENT: "@tasbih/custom/v1",
 } as const;
 
 /** Batas dan parameter perilaku sesi penghitungan tasbih. */
@@ -70,6 +71,8 @@ export const APP_CONFIG = {
   VERSION: "1.0.0",
   DIAGNOSTICS_TAP_COUNT: 5,
   DIAGNOSTICS_TAP_WINDOW_MS: 2000,
+  CLOCK_TICK_INTERVAL_MS: 30_000,
+  SHEET_SWITCH_DELAY_MS: 180,
 } as const;
 
 /** Konfigurasi channel push, jadwal pengingat dzikir, dan fallback deep linking. */

@@ -13,7 +13,12 @@ interface BrandMarkProps {
   style?: StyleProp<ImageStyle>;
 }
 
-/** Menampilkan logo aplikasi berbentuk lingkaran dengan ukuran fleksibel. */
+/**
+ * Menampilkan logo aplikasi berbentuk lingkaran dengan ukuran fleksibel.
+ *
+ * @param props - Ukuran diameter opsional dan style tambahan untuk komponen gambar.
+ * @returns Elemen JSX logo Tasbih Digital.
+ */
 export default function BrandMark({ size = 40, style }: BrandMarkProps) {
   return (
     <Image

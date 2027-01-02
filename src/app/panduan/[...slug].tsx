@@ -1,20 +1,19 @@
 /**
- * @file Halaman detail panduan dinamis (`/panduan/[...slug]`) untuk menampilkan isi artikel panduan.
+ * @file Halaman detail panduan dinamis (`/panduan/[...slug]`) bergaya Untai.
  * @layer App / Screens
  */
 
 import { type Href, router, useLocalSearchParams } from "expo-router";
-import { ScrollView, Text } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import ScreenHeader from "@/components/ui/ScreenHeader";
+import { Card, Header, T } from "@/components/untai/UntaiControls";
+import { UntaiTabsTheme, useUntai } from "@/context/UntaiThemeContext";
 import { getGuideBySlug } from "@/data/guides";
-import { useAppStyles } from "@/styles";
 
-/** Layar detail satu topik panduan berdasarkan parameter `slug`. */
-export default function PanduanDetail() {
+function PanduanDetailContent() {
   const { slug } = useLocalSearchParams<{ slug?: string[] }>();
-  const { global, component } = useAppStyles();
+  const p = useUntai();
   const key = (slug ?? [])[0] ?? "";
   const guide = getGuideBySlug(key);
   const body = guide?.body ?? "Panduan belum tersedia untuk bagian ini.";
@@ -28,11 +27,39 @@ export default function PanduanDetail() {
   }
 
   return (
-    <SafeAreaView style={global.container} edges={["top", "bottom"]}>
-      <ScrollView contentContainerStyle={global.scrollContent} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={guide?.title ?? "Panduan"} subtitle="Panduan penggunaan" onBack={handleBack} />
-        <Text style={component.panduanBody}>{body}</Text>
+    <SafeAreaView style={[styles.safe, { backgroundColor: p.bg }]} edges={["top", "bottom"]}>
+      <Header title={guide?.title ?? "Panduan"} onBack={handleBack} />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <T size={13} muted style={styles.subtitle}>
+          Panduan penggunaan
+        </T>
+        <Card>
+          <View style={styles.bodyWrap}>
+            <T size={15} style={styles.body}>{body}</T>
+          </View>
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );
 }
+
+/**
+ * Layar detail satu topik panduan berdasarkan parameter dinamis `slug`.
+ *
+ * @returns Elemen JSX layar detail panduan terbungkus `UntaiTabsTheme`.
+ */
+export default function PanduanDetail() {
+  return (
+    <UntaiTabsTheme>
+      <PanduanDetailContent />
+    </UntaiTabsTheme>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  scroll: { padding: 18, gap: 16, paddingBottom: 32 },
+  subtitle: { paddingHorizontal: 4 },
+  bodyWrap: { paddingVertical: 18 },
+  body: { lineHeight: 24 },
+});

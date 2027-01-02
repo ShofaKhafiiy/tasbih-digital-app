@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Tasbih Digital",
-    "slug": "tasbihdigital",
+    "slug": "prak-mobile-m6-demo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -68,9 +68,9 @@
         }
       },
       "eas": {
-        "projectId": "a2f31edf-de91-4012-9676-08bf3c1019a5"
+        "projectId": "2944bc53-6645-4a5f-8983-08d44bf7f600"
       }
     },
-    "owner": "abcds"
+    "owner": "usernamekus-team"
   }
 }

@@ -1,20 +1,18 @@
 /**
- * @file Halaman indeks Panduan yang menampilkan daftar topik panduan penggunaan aplikasi.
+ * @file Halaman indeks Panduan bergaya Untai yang menampilkan daftar topik panduan penggunaan aplikasi.
  * @layer App / Screens
  */
 
 import { type Href, router } from "expo-router";
-import { ScrollView } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Group, Row } from "@/components/ui/Group";
-import ScreenHeader from "@/components/ui/ScreenHeader";
+import { Card, Header, Row, T } from "@/components/untai/UntaiControls";
+import { UntaiTabsTheme, useUntai } from "@/context/UntaiThemeContext";
 import { GUIDES } from "@/data/guides";
-import { useAppStyles } from "@/styles";
 
-/** Layar daftar tautan menuju masing-masing topik panduan. */
-export default function PanduanIndex() {
-  const { global } = useAppStyles();
+function PanduanIndexContent() {
+  const p = useUntai();
 
   function handleBack(): void {
     if (router.canGoBack()) {
@@ -25,20 +23,42 @@ export default function PanduanIndex() {
   }
 
   return (
-    <SafeAreaView style={global.container} edges={["top", "bottom"]}>
-      <ScrollView contentContainerStyle={global.scrollContent} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Panduan" subtitle="Cara menggunakan aplikasi" onBack={handleBack} />
-        <Group>
+    <SafeAreaView style={[styles.safe, { backgroundColor: p.bg }]} edges={["top", "bottom"]}>
+      <Header title="Panduan" onBack={handleBack} />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <T size={13} muted style={styles.subtitle}>
+          Cara menggunakan aplikasi
+        </T>
+        <Card>
           {GUIDES.map((guide, index) => (
             <Row
               key={guide.slug}
               title={guide.title}
+              first={index === 0}
               onPress={() => router.push(`/panduan/${guide.slug}` as Href)}
-              divider={index < GUIDES.length - 1}
             />
           ))}
-        </Group>
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );
 }
+
+/**
+ * Layar daftar tautan menuju masing-masing topik panduan penggunaan aplikasi.
+ *
+ * @returns Elemen JSX layar indeks panduan terbungkus `UntaiTabsTheme`.
+ */
+export default function PanduanIndex() {
+  return (
+    <UntaiTabsTheme>
+      <PanduanIndexContent />
+    </UntaiTabsTheme>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  scroll: { padding: 18, gap: 16, paddingBottom: 32 },
+  subtitle: { paddingHorizontal: 4 },
+});

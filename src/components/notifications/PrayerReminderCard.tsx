@@ -7,9 +7,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { T, Toggle } from "@/components/untai/controls";
-import { useUntai } from "@/components/untai/theme";
-import { PRAYER_CONFIG } from "@/constants/config";
+import { T, Toggle } from "@/components/untai/UntaiControls";
+import { PRAYER_CONFIG, UNTAI_ACCENTS } from "@/constants";
+import { useUntai } from "@/styles";
 
 /** Properti komponen kartu pengingat waktu salat. */
 export interface PrayerReminderCardProps {
@@ -18,7 +18,10 @@ export interface PrayerReminderCardProps {
 }
 
 /**
- * Menampilkan switch aktif/nonaktif untuk pengingat H-15 menit & tepat waktu salat.
+ * Menampilkan switch aktif/nonaktif untuk pengingat H-15 menit dan tepat waktu salat.
+ *
+ * @param props - Status aktif pengingat waktu salat dan handler perubahan toggle.
+ * @returns Elemen JSX kartu pengingat waktu salat.
  */
 export default function PrayerReminderCard({
   enabled,
@@ -33,7 +36,7 @@ export default function PrayerReminderCard({
         {
           backgroundColor: p.surface,
           borderColor: p.line,
-          shadowColor: p.night ? "#000" : p.ink,
+          shadowColor: p.night ? UNTAI_ACCENTS.shadowDark : p.ink,
         },
       ]}
     >

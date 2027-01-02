@@ -9,7 +9,11 @@ import { useEffect } from "react";
 import { useActiveSession } from "@/context/ActiveSessionContext";
 import { isValidTarget } from "@/utils/dhikr";
 
-/** Penghitungan kini terpusat di tab Tasbih; rute lama tetap didukung via redirect. */
+/**
+ * Mengarahkan rute lama `/counting` ke tab utama Tasbih sambil menerapkan parameter `id` dan `target`.
+ *
+ * @returns Selalu mengembalikan `null` karena layar langsung melakukan redirect.
+ */
 export default function Counting() {
   const { id, target } = useLocalSearchParams<{ id?: string; target?: string }>();
   const { selectDhikr, setTarget } = useActiveSession();

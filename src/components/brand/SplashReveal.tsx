@@ -18,15 +18,9 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 
-import { duration, fontFamily, fontSize, lineHeight, spring } from "@/constants";
+import { duration, fontFamily, fontSize, lineHeight, SPLASH_COLORS, spring } from "@/constants";
 import BrandMark from "@/components/brand/BrandMark";
-
-const SPLASH_BG = "#141843";
-const SPLASH_INK = "#ECEEFF";
-const SPLASH_SOFT = "#B0B6E4";
-const SPLASH_ACCENT = "#FFB38A";
-const SPLASH_HAIRLINE = "#3B427A";
-const SPLASH_BEAD = "#E8902E";
+import { BEAD_COUNT } from "@/utils/beadString";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -34,7 +28,6 @@ const RING_SIZE = 188;
 const RING_RADIUS = 82;
 const CENTER = RING_SIZE / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const BEAD_COUNT = 33;
 const DOT_SMALL = 4;
 const DOT_MARKER = 7;
 const LOGO_SIZE = 82;
@@ -53,8 +46,10 @@ interface SplashRevealProps {
 }
 
 /**
- * Animasi transisi pembuka setelah font dan context terhidrasi.
- * Mendukung mode *reduced motion* dan memanggil `onDone` saat animasi selesai.
+ * Animasi transisi pembuka setelah font dan context terhidrasi; mendukung *reduced motion*.
+ *
+ * @param props - Callback `onDone` yang dipanggil saat animasi pembuka selesai.
+ * @returns Elemen JSX overlay animasi splash.
  */
 export default function SplashReveal({ onDone }: SplashRevealProps) {
   const reducedMotion = useReducedMotion();
@@ -97,7 +92,6 @@ export default function SplashReveal({ onDone }: SplashRevealProps) {
         if (done) runOnJS(finish)();
       });
     }, HOLD_MS);
-    // Fallback: pastikan splash disembunyikan maksimal 1.5 detik setelah HOLD_MS
     const fallbackTimer = setTimeout(() => {
       overlayOpacity.value = withTiming(0, { duration: duration.splashFade, easing: Easing.out(Easing.cubic) });
       finish();
@@ -130,16 +124,16 @@ export default function SplashReveal({ onDone }: SplashRevealProps) {
   });
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: SPLASH_BG, pointerEvents: "none" }, overlayStyle]}>
+    <Animated.View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: SPLASH_COLORS.bg, pointerEvents: "none" }, overlayStyle]}>
       <View style={styles.center}>
         <Animated.View style={[styles.ringWrap, { width: RING_SIZE, height: RING_SIZE }, ringStyle]}>
           <Svg width={RING_SIZE} height={RING_SIZE} style={StyleSheet.absoluteFill}>
-            <Circle cx={CENTER} cy={CENTER} r={RING_RADIUS} stroke={SPLASH_HAIRLINE} strokeWidth={1.5} fill="none" />
+            <Circle cx={CENTER} cy={CENTER} r={RING_RADIUS} stroke={SPLASH_COLORS.hairline} strokeWidth={1.5} fill="none" />
             <AnimatedCircle
               cx={CENTER}
               cy={CENTER}
               r={RING_RADIUS}
-              stroke={SPLASH_ACCENT}
+              stroke={SPLASH_COLORS.accent}
               strokeWidth={2}
               strokeLinecap="round"
               fill="none"
@@ -153,7 +147,7 @@ export default function SplashReveal({ onDone }: SplashRevealProps) {
             {beads.map((bead) => (
               <View
                 key={bead.index}
-                style={{ position: "absolute", left: bead.left, top: bead.top, width: bead.dot, height: bead.dot, borderRadius: bead.dot / 2, backgroundColor: bead.index === 0 ? SPLASH_ACCENT : SPLASH_BEAD }}
+                style={{ position: "absolute", left: bead.left, top: bead.top, width: bead.dot, height: bead.dot, borderRadius: bead.dot / 2, backgroundColor: bead.index === 0 ? SPLASH_COLORS.accent : SPLASH_COLORS.bead }}
               />
             ))}
           </Animated.View>
@@ -162,9 +156,9 @@ export default function SplashReveal({ onDone }: SplashRevealProps) {
         </Animated.View>
 
         <Animated.View style={[styles.text, contentStyle]}>
-          <Text style={[styles.bismillah, { color: SPLASH_ACCENT }]}>بِسْمِ اللّٰهِ</Text>
-          <Text style={[styles.wordmark, { color: SPLASH_INK }]}>Tasbih Digital</Text>
-          <Text style={[styles.tagline, { color: SPLASH_SOFT }]}>Dekat dengan Allah, setiap hari</Text>
+          <Text style={[styles.bismillah, { color: SPLASH_COLORS.accent }]}>بِسْمِ اللّٰهِ</Text>
+          <Text style={[styles.wordmark, { color: SPLASH_COLORS.ink }]}>Tasbih Digital</Text>
+          <Text style={[styles.tagline, { color: SPLASH_COLORS.soft }]}>Dekat dengan Allah, setiap hari</Text>
         </Animated.View>
       </View>
     </Animated.View>

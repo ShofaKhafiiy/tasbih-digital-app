@@ -8,6 +8,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -40,7 +41,12 @@ interface SessionsContextValue {
 
 const SessionsContext = createContext<SessionsContextValue | null>(null);
 
-/** Provider riwayat sesi tasbih offline-first per akun dengan sinkronisasi cloud Supabase. */
+/**
+ * Provider riwayat sesi tasbih offline-first per akun dengan sinkronisasi cloud Supabase.
+ *
+ * @param props - Komponen anak yang menerima state riwayat sesi.
+ * @returns Elemen Context Provider riwayat sesi.
+ */
 export function SessionsProvider({ children }: { children: ReactNode }) {
   const { user, isLoading: authLoading } = useAuth();
   const userId = user?.id ?? null;
@@ -132,10 +138,13 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
     }
   }, [userId]);
 
+  const value = useMemo<SessionsContextValue>(
+    () => ({ sessions, hydrated, syncStatus, addSession, clearSessions }),
+    [addSession, clearSessions, hydrated, sessions, syncStatus],
+  );
+
   return (
-    <SessionsContext.Provider
-      value={{ sessions, hydrated, syncStatus, addSession, clearSessions }}
-    >
+    <SessionsContext.Provider value={value}>
       {children}
     </SessionsContext.Provider>
   );

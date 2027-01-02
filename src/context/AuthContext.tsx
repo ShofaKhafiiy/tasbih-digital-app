@@ -30,7 +30,12 @@ import type {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** Provider autentikasi global yang mengelola sesi, rehidrasi startup, dan aksi auth. */
+/**
+ * Provider autentikasi global yang mengelola sesi, rehidrasi startup, dan aksi auth.
+ *
+ * @param props - Komponen anak yang menerima state autentikasi.
+ * @returns Elemen Context Provider autentikasi.
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);

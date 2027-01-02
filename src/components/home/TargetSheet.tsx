@@ -14,12 +14,13 @@ import {
   View,
 } from "react-native";
 
-import { Button, T } from "@/components/untai/controls";
-import { font, useUntai } from "@/components/untai/theme";
-import { SESSION_CONFIG } from "@/constants";
+import { Button, T } from "@/components/untai/UntaiControls";
+import { SESSION_CONFIG, UNTAI_ACCENTS, UNTAI_FONT } from "@/constants";
+import { useUntai } from "@/styles";
 import { isValidTarget } from "@/utils/dhikr";
 
-interface TargetSheetProps {
+/** Properti modal pengaturan target hitungan tasbih. */
+export interface TargetSheetProps {
   visible: boolean;
   target: number;
   onClose: () => void;
@@ -27,7 +28,10 @@ interface TargetSheetProps {
 }
 
 /**
- * Modal pengaturan target hitungan dengan pilihan cepat, input angka yang tersinkronisasi, dan validasi.
+ * Modal pengaturan target hitungan dengan pilihan cepat, input angka tersinkronisasi, dan validasi.
+ *
+ * @param props - Visibilitas modal, nilai target aktif, handler tutup, dan handler simpan.
+ * @returns Elemen JSX modal bottom sheet target hitungan.
  */
 export default function TargetSheet({
   visible,
@@ -94,7 +98,7 @@ function TargetSheetBody({
               {
                 backgroundColor: p.surface,
                 borderColor: p.line,
-                shadowColor: p.night ? "#000" : p.ink,
+                shadowColor: p.night ? UNTAI_ACCENTS.shadowDark : p.ink,
               },
             ]}
           >
@@ -117,7 +121,7 @@ function TargetSheetBody({
               style={[
                 styles.input,
                 {
-                  fontFamily: font.black,
+                  fontFamily: UNTAI_FONT.black,
                   color: p.ink,
                   backgroundColor: p.bg,
                   borderColor: valid ? p.ink : p.danger,
@@ -184,7 +188,7 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(14, 24, 52, 0.56)",
+    backgroundColor: UNTAI_ACCENTS.targetSheetBackdrop,
   },
   sheet: {
     borderTopLeftRadius: 28,

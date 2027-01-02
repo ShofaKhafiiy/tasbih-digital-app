@@ -30,7 +30,6 @@ export function getNextPrayer(
     }
   }
 
-  // Semua waktu hari ini sudah lewat — berikutnya Subuh esok hari.
   const tomorrow = new Date(nowMs);
   tomorrow.setDate(tomorrow.getDate() + 1);
   const firstSchedule = schedules[0];

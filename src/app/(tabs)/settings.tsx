@@ -5,36 +5,48 @@
 
 import { type Href, router } from "expo-router";
 import React, { useState } from "react";
-import { Alert, ScrollView, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Card, Header, Row, Segmented, T } from "@/components/untai/controls";
-import { useUntai } from "@/components/untai/theme";
+import { Button, Card, Header, Row, Segmented, T } from "@/components/untai/UntaiControls";
 import { useAuth } from "@/context/AuthContext";
 import { useSessions } from "@/context/SessionsContext";
 import { useSettings } from "@/context/SettingsContext";
-import type { ThemeMode } from "@/types/settings";
+import { useUntai } from "@/context/UntaiThemeContext";
+import type { ThemeMode } from "@/types";
 
-/** Layar pengaturan aplikasi yang ringkas sesuai desain Untai. */
+const THEME_OPTIONS = [
+  { value: "system", label: "Ikut waktu salat" },
+  { value: "light", label: "Terang" },
+  { value: "dark", label: "Gelap" },
+] as const;
+
+/**
+ * Layar pengaturan aplikasi yang ringkas sesuai desain Untai.
+ *
+ * @returns Elemen JSX layar Setelan.
+ */
 export default function Settings(): React.JSX.Element {
   const p = useUntai();
   const { user, signOut } = useAuth();
   const { clearSessions } = useSessions();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const {
-    themeMode,
-    setThemeMode,
-    hapticsEnabled,
-    toggleHaptics,
-    autoReset,
-    toggleAutoReset,
-    ambient3D,
-    toggleAmbient3D,
+    themeMode, setThemeMode, hapticsEnabled, toggleHaptics,
+    autoReset, toggleAutoReset, ambient3D, toggleAmbient3D,
   } = useSettings();
 
   const accountName =
     user?.metadata.displayName || user?.email?.split("@")[0] || "Belum masuk";
   const accountEmail = user?.email ?? "Masuk untuk menyimpan progres";
+
+  function handleBack(): void {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(tabs)" as Href);
+  }
 
   async function handleSignOut(): Promise<void> {
     if (isSigningOut) return;
@@ -52,35 +64,23 @@ export default function Settings(): React.JSX.Element {
 
   function confirmSignOut(): void {
     if (isSigningOut) return;
-    Alert.alert(
-      "Keluar dari akun?",
-      "Anda perlu masuk kembali untuk mengakses akun ini.",
-      [
-        { text: "Batal", style: "cancel" },
-        {
-          text: "Keluar",
-          style: "destructive",
-          onPress: () => void handleSignOut(),
-        },
-      ],
-    );
+    Alert.alert("Keluar dari akun?", "Anda perlu masuk kembali untuk mengakses akun ini.", [
+      { text: "Batal", style: "cancel" },
+      { text: "Keluar", style: "destructive", onPress: () => void handleSignOut() },
+    ]);
   }
 
   function confirmClear(): void {
-    Alert.alert(
-      "Hapus semua riwayat?",
-      "Seluruh sesi yang tersimpan akan dihapus permanen.",
-      [
-        { text: "Batal", style: "cancel" },
-        { text: "Hapus", style: "destructive", onPress: clearSessions },
-      ],
-    );
+    Alert.alert("Hapus semua riwayat?", "Seluruh sesi yang tersimpan akan dihapus permanen.", [
+      { text: "Batal", style: "cancel" },
+      { text: "Hapus", style: "destructive", onPress: clearSessions },
+    ]);
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }} edges={["top"]}>
-      <Header title="Setelan" onBack={() => router.back()} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: p.bg }]} edges={["top"]}>
+      <Header title="Setelan" onBack={handleBack} />
+      <ScrollView contentContainerStyle={styles.scroll}>
         <Card>
           <Row
             first
@@ -92,61 +92,30 @@ export default function Settings(): React.JSX.Element {
         </Card>
 
         <Card title="Saat menghitung">
-          <Row
-            first
-            title="Getaran"
-            hint="Satu getar tiap manik"
-            value={hapticsEnabled}
-            onPress={toggleHaptics}
-          />
-          <Row
-            title="Reset otomatis"
-            hint="Putaran baru setelah target"
-            value={autoReset}
-            onPress={toggleAutoReset}
-          />
-          <Row
-            title="Manik 3D"
-            hint="Matikan jika ponsel terasa berat"
-            value={ambient3D}
-            onPress={toggleAmbient3D}
-          />
+          <Row first title="Getaran" hint="Satu getar tiap manik" value={hapticsEnabled} onPress={toggleHaptics} />
+          <Row title="Reset otomatis" hint="Putaran baru setelah target" value={autoReset} onPress={toggleAutoReset} />
+          <Row title="Manik 3D" hint="Matikan jika ponsel terasa berat" value={ambient3D} onPress={toggleAmbient3D} />
         </Card>
 
-        <View style={{ gap: 8 }}>
-          <T size={15} weight="bold" style={{ paddingHorizontal: 4 }}>
-            Warna aplikasi
-          </T>
-          <Segmented<ThemeMode>
-            value={themeMode}
-            onChange={setThemeMode}
-            options={[
-              { value: "system", label: "Ikut waktu salat" },
-              { value: "light", label: "Terang" },
-              { value: "dark", label: "Gelap" },
-            ]}
-          />
+        <View style={styles.themeGroup}>
+          <T size={15} weight="bold" style={styles.themeLabel}>Warna aplikasi</T>
+          <Segmented<ThemeMode> value={themeMode} onChange={setThemeMode} options={THEME_OPTIONS} />
         </View>
 
         <Card title="Lainnya">
-          <Row
-            first
-            title="Pengingat ibadah"
-            onPress={() => router.push("/notifications" as Href)}
-          />
-          <Row
-            title="Panduan penggunaan"
-            onPress={() => router.push("/panduan" as Href)}
-          />
+          <Row first title="Pengingat ibadah" onPress={() => router.push("/notifications" as Href)} />
+          <Row title="Panduan penggunaan" onPress={() => router.push("/panduan" as Href)} />
         </Card>
 
-        <Button
-          variant="text"
-          danger
-          label="Hapus semua riwayat"
-          onPress={confirmClear}
-        />
+        <Button variant="text" danger label="Hapus semua riwayat" onPress={confirmClear} />
       </ScrollView>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  scroll: { padding: 16, gap: 16 },
+  themeGroup: { gap: 8 },
+  themeLabel: { paddingHorizontal: 4 },
+});

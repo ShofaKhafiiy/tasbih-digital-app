@@ -22,6 +22,7 @@ export interface UsePrayerScheduleResult {
  * Mengambil jadwal salat harian adaptif (GPS jika tersedia, fallback kota default)
  * saat komponen dipasang dan mengekspos status loading/error.
  *
+ * @param reloadKey - Kunci pemicu muat ulang jadwal ketika nilainya berubah.
  * @returns Objek berisi `schedules`, `source`, `locationLabel`, `loading`, dan `error`.
  */
 export function usePrayerSchedule(reloadKey = 0): UsePrayerScheduleResult {

@@ -1,85 +1,109 @@
 /**
- * @file Layar Pustaka dzikir dan doa bawaan serta buatan pengguna.
+ * @file Layar Pustaka dzikir dan doa bawaan serta buatan pengguna bergaya Untai.
  * @layer App / Screens
  */
 
-import { router, type Href } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { type Href, router } from "expo-router";
+import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import Button from "@/components/ui/Button";
-import { Group, Row } from "@/components/ui/Group";
-import ScreenHeader from "@/components/ui/ScreenHeader";
+import { Button, Card, Header, Row, T } from "@/components/untai/UntaiControls";
+import { useCustomContent } from "@/context/CustomContentContext";
+import { UntaiTabsTheme, useUntai } from "@/context/UntaiThemeContext";
 import { DHIKR_LIST } from "@/data/dhikr";
 import { DOA_LIST } from "@/data/doa";
-import { useCustomContent } from "@/context/CustomContentContext";
-import { useAppStyles } from "@/styles";
 
-/** Menampilkan pustaka dzikir/doa dan pintu masuk ke form konten buatan sendiri. */
-export default function Pustaka() {
-  const { global, component } = useAppStyles();
+function PustakaContent() {
+  const p = useUntai();
   const { customItems } = useCustomContent();
   const mine = customItems.filter((item) => !item.archived);
 
-  return (
-    <SafeAreaView style={global.container} edges={["top", "bottom"]}>
-      <ScrollView contentContainerStyle={global.scrollContent} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Pustaka" subtitle="Pilih dzikir atau doa" onBack={() => router.back()} />
+  function handleBack(): void {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(tabs)" as Href);
+  }
 
-        <Text style={component.sectionTitle}>Dzikir bawaan</Text>
-        <Group>
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: p.bg }]} edges={["top", "bottom"]}>
+      <Header title="Pustaka" onBack={handleBack} />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <T size={13} muted style={styles.subtitle}>
+          Pilih dzikir atau doa
+        </T>
+
+        <Card title="Dzikir bawaan">
           {DHIKR_LIST.map((item, index) => (
             <Row
               key={item.id}
               title={item.name}
-              subtitle={item.description}
+              hint={item.description}
+              first={index === 0}
               onPress={() => router.push(`/dzikir/${item.id}` as Href)}
-              divider={index < DHIKR_LIST.length - 1}
             />
           ))}
-        </Group>
+        </Card>
 
-        <View style={component.formGap} />
-        <Text style={component.sectionTitle}>Doa bawaan</Text>
-        <Group>
+        <Card title="Doa bawaan">
           {DOA_LIST.map((item, index) => (
             <Row
               key={item.id}
               title={item.name}
-              subtitle={item.description}
+              hint={item.description}
+              first={index === 0}
               onPress={() => router.push(`/dzikir/${item.id}` as Href)}
-              divider={index < DOA_LIST.length - 1}
             />
           ))}
-        </Group>
+        </Card>
 
-        <View style={component.formGap} />
-        <Text style={component.sectionTitle}>Buatan saya</Text>
-        {mine.length === 0 ? (
-          <Group>
-            <Row title="Belum ada konten" subtitle="Buat dzikir atau doa sendiri untuk perangkat ini." />
-          </Group>
-        ) : (
-          <Group>
-            {mine.map((item, index) => (
+        <Card title="Buatan saya">
+          {mine.length === 0 ? (
+            <Row
+              first
+              title="Belum ada konten"
+              hint="Buat dzikir atau doa sendiri untuk perangkat ini."
+            />
+          ) : (
+            mine.map((item, index) => (
               <Row
                 key={item.id}
                 title={item.name}
-                subtitle={item.description}
+                hint={item.description}
+                first={index === 0}
                 onPress={() => router.push(`/dzikir/${item.id}` as Href)}
-                divider={index < mine.length - 1}
               />
-            ))}
-          </Group>
-        )}
+            ))
+          )}
+        </Card>
 
-        <View style={component.formGap} />
         <Button
+          variant="outline"
+          icon="add"
           label="Buat dzikir atau doa"
           onPress={() => router.push("/pustaka/form" as Href)}
-          variant="secondary"
         />
       </ScrollView>
     </SafeAreaView>
   );
 }
+
+/**
+ * Menampilkan pustaka dzikir/doa bawaan dan buatan pengguna serta tombol menuju form tambah.
+ *
+ * @returns Elemen JSX layar Pustaka terbungkus `UntaiTabsTheme`.
+ */
+export default function Pustaka() {
+  return (
+    <UntaiTabsTheme>
+      <PustakaContent />
+    </UntaiTabsTheme>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  scroll: { padding: 18, gap: 16, paddingBottom: 32 },
+  subtitle: { paddingHorizontal: 4 },
+});

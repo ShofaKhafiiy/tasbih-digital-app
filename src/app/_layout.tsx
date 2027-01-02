@@ -26,6 +26,7 @@ import SplashReveal from "@/components/brand/SplashReveal";
 import { ActiveSessionProvider, useActiveSession } from "@/context/ActiveSessionContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { CustomContentProvider, useCustomContent } from "@/context/CustomContentContext";
+import { PrayerScheduleProvider } from "@/context/PrayerScheduleContext";
 import { SessionsProvider, useSessions } from "@/context/SessionsContext";
 import { SettingsProvider, useSettings } from "@/context/SettingsContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
@@ -40,7 +41,11 @@ SplashScreen.setOptions({
     fade: true
 });
 
-/** Komponen akar yang membungkus seluruh rute dengan Provider aplikasi. */
+/**
+ * Komponen akar yang memuat font dan membungkus seluruh rute dengan hierarki Provider aplikasi.
+ *
+ * @returns Elemen JSX layout akar aplikasi atau `null` saat font masih dimuat.
+ */
 export default function RootLayout() {
     const [fontsLoaded, fontError] = useFonts({
         Amiri_400Regular,
@@ -59,17 +64,19 @@ export default function RootLayout() {
 
     return (
         <SettingsProvider>
-            <ThemeProvider>
-                <AuthProvider>
-                    <SessionsProvider>
-                        <CustomContentProvider>
-                            <ActiveSessionProvider>
-                                <AppShell fontsReady={fontsLoaded || Boolean(fontError)} />
-                            </ActiveSessionProvider>
-                        </CustomContentProvider>
-                    </SessionsProvider>
-                </AuthProvider>
-            </ThemeProvider>
+            <PrayerScheduleProvider>
+                <ThemeProvider>
+                    <AuthProvider>
+                        <SessionsProvider>
+                            <CustomContentProvider>
+                                <ActiveSessionProvider>
+                                    <AppShell fontsReady={fontsLoaded || Boolean(fontError)} />
+                                </ActiveSessionProvider>
+                            </CustomContentProvider>
+                        </SessionsProvider>
+                    </AuthProvider>
+                </ThemeProvider>
+            </PrayerScheduleProvider>
         </SettingsProvider>
     );
 }
@@ -124,6 +131,7 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
                 <Stack.Screen name="recap" options={{ title: "Hasil Tasbih" }} />
                 <Stack.Screen name="dzikir/[id]" options={{ title: "Detail Dzikir" }} />
                 <Stack.Screen name="panduan" options={{ title: "Panduan" }} />
+                <Stack.Screen name="pustaka" options={{ title: "Pustaka" }} />
                 <Stack.Screen name="notifications" options={{ title: "Pengingat Ibadah" }} />
             </Stack>
             {isGuardBlocking && (

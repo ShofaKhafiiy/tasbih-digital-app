@@ -103,15 +103,21 @@ src/app/ (Screens & Routes)
    - Tambahkan style komponen baru pada file modul fitur yang sesuai di `src/styles/components/<fitur>.ts` lalu gabungkan melalui `src/styles/components.ts`; dilarang menumpuk style di satu file monolitik.
    - Penuhi standar aksesibilitas antarmuka seluler dengan pelabelan aksesibilitas yang jelas, indikator fokus/status non-warna, kontras yang memadai, dan tata letak responsif tanpa luapan horizontal.
 
-5. **Dokumentasi Kode Wajib (Standar JSDoc Indonesia)**
-   - Setiap file `.ts` dan `.tsx` di dalam `src/` wajib diawali header JSDoc tingkat file dalam bahasa Indonesia:
+5. **Dokumentasi Kode Wajib (Standar TSDoc/JSDoc Indonesia)**
+   - Setiap file `.ts` dan `.tsx` di dalam `src/` wajib diawali header TSDoc/JSDoc multi-baris dalam bahasa Indonesia:
      ```ts
      /**
       * @file Ringkasan singkat tanggung jawab file ini.
       * @layer <NamaLayer>
       */
      ```
-   - Setiap komponen, hook, context provider, fungsi layanan, fungsi utilitas, grup konstanta, dan tipe domain yang diekspor wajib memiliki komentar JSDoc ringkas berbahasa Indonesia (termasuk `@param`, `@returns`, dan `@throws` bila relevan).
+   - Setiap **fungsi, komponen, hook, context provider, fungsi layanan, dan fungsi utilitas** yang diekspor **wajib** menggunakan blok TSDoc/JSDoc multi-baris berbahasa Indonesia yang memuat:
+     - Ringkasan singkat perilaku/tujuan.
+     - `@param` untuk setiap parameter (atau `@param props` pada komponen React yang menerima properti).
+     - `@returns` untuk setiap fungsi/komponen yang mengembalikan nilai (non-`void`).
+     - `@throws` bila fungsi dapat melempar error eksplisit (mis. hook context di luar Provider).
+   - Format TSDoc satu baris (`/** ... */`) **hanya** diperbolehkan untuk konstanta, *type alias*, *interface*, dan properti *interface*.
+   - Dilarang meninggalkan komentar inline `//` receh di dalam badan fungsi/style (kecuali arahan `eslint-disable` yang benar-benar wajib).
 
 6. **Pemrograman Defensif dan Sanitasi Data**
    - Arahkan seluruh data yang dibaca dari penyimpanan lokal maupun respons API eksternal melalui validator skema eksplisit atau fungsi `sanitize()` sebelum digunakan agar data lama atau rusak tidak memicu kegagalan runtime.

@@ -6,7 +6,7 @@
 import type { Guide } from "@/types/guide";
 
 /** Daftar topik panduan yang ditampilkan pada indeks dan detail panduan. */
-export const GUIDES: Guide[] = [
+export const GUIDES: readonly Guide[] = [
   {
     slug: "memulai",
     title: "Memulai Tasbih",
@@ -32,7 +32,7 @@ export const GUIDES: Guide[] = [
     title: "Pengingat Ibadah",
     body: "Buka Pengaturan > Pengingat Ibadah untuk mengaktifkan notifikasi waktu salat (H-15 menit & tepat adzan) serta jadwal dzikir pagi dan petang harian sesuai jam pilihan Anda.",
   },
-];
+] as const;
 
 /**
  * Mencari artikel panduan berdasarkan slug URL.

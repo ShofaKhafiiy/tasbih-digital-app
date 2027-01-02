@@ -5,46 +5,39 @@
 
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, CircleButton, T } from "@/components/untai/controls";
-import { PrayerRows } from "@/components/untai/sections";
-import { useUntai } from "@/components/untai/theme";
+import { Button, CircleButton, T } from "@/components/untai/UntaiControls";
+import { PrayerRows } from "@/components/untai/UntaiPrayerQibla";
+import { APP_CONFIG } from "@/constants";
 import { usePrayerScheduleContext } from "@/context/PrayerScheduleContext";
+import { useUntai } from "@/context/UntaiThemeContext";
 
-/** Menampilkan lima pita jadwal salat harian dengan sorotan waktu berikutnya. */
+/**
+ * Menampilkan lima pita jadwal salat harian dengan sorotan waktu berikutnya.
+ *
+ * @returns Elemen JSX tab Salat.
+ */
 export default function Salat() {
   const p = useUntai();
-  const { schedules, locationLabel, source, loading, error, reload } =
-    usePrayerScheduleContext();
+  const { schedules, locationLabel, source, loading, error, reload } = usePrayerScheduleContext();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    const timer = setInterval(() => setNow(Date.now()), APP_CONFIG.CLOCK_TICK_INTERVAL_MS);
     return () => clearInterval(timer);
   }, []);
 
   const locationSuffix = source === "gps" ? "lokasi perangkat" : "kota bawaan";
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }} edges={["top"]}>
-      <ScrollView contentContainerStyle={{ paddingVertical: 16, gap: 16 }}>
-        <View
-          style={{
-            flexDirection: "row",
-            gap: 12,
-            alignItems: "center",
-            paddingHorizontal: 24,
-          }}
-        >
-          <View style={{ flex: 1 }}>
-            <T size={34} weight="black">
-              Salat
-            </T>
-            <T size={13} muted>
-              {locationLabel} ({locationSuffix})
-            </T>
+    <SafeAreaView style={[styles.safe, { backgroundColor: p.bg }]} edges={["top"]}>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.headerRow}>
+          <View style={styles.flex}>
+            <T size={34} weight="black">Salat</T>
+            <T size={13} muted>{locationLabel} ({locationSuffix})</T>
           </View>
           <CircleButton
             icon="notifications-outline"
@@ -61,13 +54,11 @@ export default function Salat() {
         {schedules.length ? (
           <PrayerRows schedules={schedules} now={new Date(now)} />
         ) : (
-          <T style={{ padding: 24 }}>
-            {loading
-              ? "Memuat jadwal..."
-              : (error ?? "Jadwal belum tersedia. Muat ulang.")}
+          <T style={styles.emptyText}>
+            {loading ? "Memuat jadwal..." : (error ?? "Jadwal belum tersedia. Muat ulang.")}
           </T>
         )}
-        <View style={{ paddingHorizontal: 24 }}>
+        <View style={styles.qiblaWrap}>
           <Button
             icon="location-outline"
             label="Arah kiblat"
@@ -78,3 +69,12 @@ export default function Salat() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  flex: { flex: 1 },
+  scroll: { paddingVertical: 16, gap: 16 },
+  headerRow: { flexDirection: "row", gap: 12, alignItems: "center", paddingHorizontal: 24 },
+  emptyText: { padding: 24 },
+  qiblaWrap: { paddingHorizontal: 24 },
+});

@@ -49,7 +49,7 @@ export function subscribeCompassHeading(
       try {
         subscription.remove();
       } catch (error) {
-        console.warn("[compassService.subscribeCompassHeading.cleanup]", error);
+        console.warn("[compassService.subscribeCompassHeading]", error);
       }
     };
   } catch (error) {

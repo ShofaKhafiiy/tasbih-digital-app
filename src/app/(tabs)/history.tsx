@@ -3,30 +3,34 @@
  * @layer App / Screens
  */
 
-import { ScrollView, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { T } from "@/components/untai/controls";
-import { HistoryRow, HistorySummary } from "@/components/untai/sections";
-import { useUntai } from "@/components/untai/theme";
+import { T } from "@/components/untai/UntaiControls";
+import { HistoryRow, HistorySummary } from "@/components/untai/UntaiHistorySections";
 import { useCustomContent } from "@/context/CustomContentContext";
 import { useSessions } from "@/context/SessionsContext";
+import { useUntai } from "@/context/UntaiThemeContext";
 import { formatSessionDate } from "@/utils/dateFormat";
 
 const DAY_LABELS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
-/** Layar riwayat sesi dzikir dengan ringkasan mingguan berbasis manik. */
+const SYNC_SUBTITLE = {
+  synced: "Tersinkron ke akun Anda",
+  syncing: "Menyinkronkan riwayat cloud...",
+  offline: "Tersimpan lokal, menunggu koneksi",
+  idle: "Sesi yang sudah selesai",
+} as const;
+
+/**
+ * Layar riwayat sesi dzikir dengan ringkasan mingguan berbasis manik.
+ *
+ * @returns Elemen JSX tab Riwayat.
+ */
 export default function History() {
   const p = useUntai();
   const { sessions, syncStatus } = useSessions();
   const { getById } = useCustomContent();
-
-  const subtitleMap = {
-    synced: "Tersinkron ke akun Anda",
-    syncing: "Menyinkronkan riwayat cloud...",
-    offline: "Tersimpan lokal, menunggu koneksi",
-    idle: "Sesi yang sudah selesai",
-  } as const;
 
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -45,21 +49,13 @@ export default function History() {
   const todayStr = new Date().toDateString();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }} edges={["top"]}>
-      <ScrollView contentContainerStyle={{ padding: 24, gap: 16 }}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: p.bg }]} edges={["top"]}>
+      <ScrollView contentContainerStyle={styles.scroll}>
         <View>
-          <T size={34} weight="black">
-            Riwayat
-          </T>
-          <T size={13} muted>
-            {subtitleMap[syncStatus]}
-          </T>
+          <T size={34} weight="black">Riwayat</T>
+          <T size={13} muted>{SYNC_SUBTITLE[syncStatus]}</T>
         </View>
-        <HistorySummary
-          count={week[6].count}
-          rounds={week[6].rounds}
-          week={week}
-        />
+        <HistorySummary count={week[6].count} rounds={week[6].rounds} week={week} />
         {!sessions.length && (
           <T muted>Belum ada sesi. Selesaikan satu target dulu.</T>
         )}
@@ -67,15 +63,12 @@ export default function History() {
           {sessions.map((s, i) => {
             const day = new Date(s.finishedAt).toDateString();
             const showHeader =
-              i === 0 ||
-              day !== new Date(sessions[i - 1].finishedAt).toDateString();
+              i === 0 || day !== new Date(sessions[i - 1].finishedAt).toDateString();
             return (
               <View key={s.id}>
                 {showHeader && (
-                  <T size={15} weight="bold" muted style={{ marginTop: 14, marginBottom: 8, marginLeft: 4 }}>
-                    {day === todayStr
-                      ? "Hari ini"
-                      : formatSessionDate(s.finishedAt)}
+                  <T size={15} weight="bold" muted style={styles.dayHeader}>
+                    {day === todayStr ? "Hari ini" : formatSessionDate(s.finishedAt)}
                   </T>
                 )}
                 <HistoryRow
@@ -92,3 +85,9 @@ export default function History() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  scroll: { padding: 24, gap: 16 },
+  dayHeader: { marginTop: 14, marginBottom: 8, marginLeft: 4 },
+});

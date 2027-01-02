@@ -6,13 +6,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
+import { STORAGE_KEYS } from "@/constants/config";
 import { useAuth } from "@/context/AuthContext";
 import { getStorageJson, setStorageJson } from "@/services/storageService";
 import type { ContentKind, Dhikr } from "@/types/dhikr";
 import { getDhikrById as resolveDhikr, isCustomContentId, mergeContent } from "@/utils/dhikr";
 import { buildUserStorageKey } from "@/utils/sessionSync";
-
-const BASE_KEY = "@tasbih/custom/v1";
 
 interface CustomContentContextValue {
   hydrated: boolean;
@@ -50,11 +49,16 @@ function sanitizeCustom(raw: unknown): Dhikr[] | null {
   return items;
 }
 
-/** Menyediakan daftar konten buatan pengguna per akun. */
+/**
+ * Menyediakan daftar konten dzikir/doa buatan pengguna yang terisolasi per akun.
+ *
+ * @param props - Komponen anak yang menerima daftar dan aksi konten kustom.
+ * @returns Elemen Context Provider konten buatan pengguna.
+ */
 export function CustomContentProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const storageKey = buildUserStorageKey(BASE_KEY, userId);
+  const storageKey = buildUserStorageKey(STORAGE_KEYS.CUSTOM_CONTENT, userId);
   const [customItems, setCustomItems] = useState<Dhikr[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
@@ -108,16 +112,24 @@ export function CustomContentProvider({ children }: { children: ReactNode }) {
   const getById = useCallback((id?: string) => resolveDhikr(id, customItems), [customItems]);
   const isCustom = useCallback((id: string) => isCustomContentId(id, customItems), [customItems]);
 
+  const value = useMemo<CustomContentContextValue>(
+    () => ({ hydrated, customItems, allItems, saveItem, deleteItem, getById, isCustom }),
+    [allItems, customItems, deleteItem, getById, hydrated, isCustom, saveItem],
+  );
+
   return (
-    <CustomContentContext.Provider
-      value={{ hydrated, customItems, allItems, saveItem, deleteItem, getById, isCustom }}
-    >
+    <CustomContentContext.Provider value={value}>
       {children}
     </CustomContentContext.Provider>
   );
 }
 
-/** Mengakses konten buatan pengguna. */
+/**
+ * Mengakses daftar dan aksi pengelolaan konten dzikir/doa buatan pengguna.
+ *
+ * @returns Nilai context konten buatan pengguna.
+ * @throws Error bila dipanggil di luar `CustomContentProvider`.
+ */
 export function useCustomContent() {
   const ctx = useContext(CustomContentContext);
   if (!ctx) throw new Error("useCustomContent harus dipakai di dalam CustomContentProvider");

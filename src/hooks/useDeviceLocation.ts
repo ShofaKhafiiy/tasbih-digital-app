@@ -67,6 +67,7 @@ async function resolveDeviceLocationState(): Promise<ResolvedLocationState> {
  * Mengelola permintaan izin lokasi foreground dan pembaruan koordinat GPS perangkat.
  * Mencegah pembaruan state setelah unmount serta menahan permintaan ganda bersamaan.
  *
+ * @param active - Menentukan apakah pengambilan lokasi dijalankan (mis. saat layar fokus).
  * @returns Status lokasi, status izin, indikator loading, pesan error, dan `refreshLocation`.
  */
 export function useDeviceLocation(active = true): UseDeviceLocationResult {

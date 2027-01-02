@@ -5,17 +5,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { NOTIFICATION_CONFIG } from "@/constants/config";
 import { useSettings } from "@/context/SettingsContext";
-import { cancelPrayerReminders, schedulePrayerReminders } from "@/services/prayerNotificationService";
 import {
   cancelLocalReminderById,
   cancelLocalReminderIds,
+  scheduleFlexibleReminder,
+  scheduleLocalReminder,
+} from "@/services/localReminderService";
+import { cancelPrayerReminders, schedulePrayerReminders } from "@/services/prayerNotificationService";
+import {
   copyPushTokenToClipboard,
   ensureNotificationPermission,
   getNotificationDeviceStatus,
   registerForPushNotificationsAsync,
-  scheduleFlexibleReminder,
-  scheduleLocalReminder,
 } from "@/services/pushNotificationService";
 import type {
   LocalReminderMode,
@@ -40,7 +43,11 @@ export interface UseNotificationCenterResult extends NotificationCenterState {
   copyPushToken: () => Promise<void>;
 }
 
-/** Mengelola state Pengingat Ibadah dengan jadwal fleksibel dan aksi diagnostik. */
+/**
+ * Mengelola state Pengingat Ibadah dengan jadwal fleksibel dan aksi diagnostik push token.
+ *
+ * @returns State pengingat, status izin/perangkat, token push, serta seluruh handler aksi.
+ */
 export function useNotificationCenter(): UseNotificationCenterResult {
   const { reminders, setPrayerRemindersEnabled, upsertReminderItem, removeReminderItem } = useSettings();
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
@@ -187,7 +194,9 @@ export function useNotificationCenter(): UseNotificationCenterResult {
     if (!success) { setErrorMessage("Gagal menyalin ExponentPushToken ke clipboard."); return; }
     setIsCopied(true);
     if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => { if (isMountedRef.current) setIsCopied(false); }, 2000);
+    copyTimerRef.current = setTimeout(() => {
+      if (isMountedRef.current) setIsCopied(false);
+    }, NOTIFICATION_CONFIG.COPY_FEEDBACK_DURATION_MS);
   }, [expoPushToken]);
 
   return {

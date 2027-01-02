@@ -1,45 +1,31 @@
 /**
- * @file Kartu pengingat dzikir fleksibel bergaya Untai dengan input jam & menit custom bebas.
+ * @file Kartu pengingat dzikir fleksibel bergaya Untai dengan input jam dan menit custom bebas.
  * @layer Components
  */
 
 import Ionicons from "@expo/vector-icons/Ionicons";
-import React, { useMemo, useState } from "react";
-import { Alert, Pressable, StyleSheet, TextInput, View } from "react-native";
+import React, { useState } from "react";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 
-import { Button, CircleButton, T, Toggle } from "@/components/untai/controls";
-import { font, useUntai } from "@/components/untai/theme";
-import { useCustomContent } from "@/context/CustomContentContext";
-import type { FlexibleReminderSetting } from "@/types/settings";
+import DhikrReminderEditor from "@/components/notifications/DhikrReminderEditor";
+import { Button, CircleButton, T, Toggle } from "@/components/untai/UntaiControls";
+import { UNTAI_ACCENTS } from "@/constants";
+import { useUntai } from "@/styles";
+import type { Dhikr, FlexibleReminderSetting } from "@/types";
 import {
   formatReminderClock,
   formatReminderDays,
   stepReminderTime,
 } from "@/utils/notificationRouting";
 
-interface Props {
+/** Properti komponen kartu pengingat dzikir fleksibel. */
+export interface DhikrReminderCardProps {
   items: FlexibleReminderSetting[];
+  dhikrOptions: Dhikr[];
   onSave: (item: FlexibleReminderSetting) => Promise<void>;
   onDelete: (item: FlexibleReminderSetting) => Promise<void>;
   onToggle: (item: FlexibleReminderSetting, enabled: boolean) => Promise<void>;
 }
-
-const DAY_OPTIONS = [
-  { value: 2, label: "Sen" },
-  { value: 3, label: "Sel" },
-  { value: 4, label: "Rab" },
-  { value: 5, label: "Kam" },
-  { value: 6, label: "Jum" },
-  { value: 7, label: "Sab" },
-  { value: 1, label: "Min" },
-] as const;
-
-const TIME_PRESETS = [
-  { label: "05:30", hour: 5, minute: 30 },
-  { label: "06:30", hour: 6, minute: 30 },
-  { label: "16:30", hour: 16, minute: 30 },
-  { label: "20:00", hour: 20, minute: 0 },
-] as const;
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
@@ -58,20 +44,23 @@ function emptyItem(): FlexibleReminderSetting {
   };
 }
 
-/** Kartu pengelola pengingat dzikir fleksibel dengan jam custom bebas (HH:MM). */
+/**
+ * Kartu pengelola daftar pengingat dzikir fleksibel dengan jam custom bebas (HH:MM).
+ *
+ * @param props - Daftar pengingat, opsi dzikir, serta handler simpan, hapus, dan toggle.
+ * @returns Elemen JSX kartu pengingat dzikir.
+ */
 export default function DhikrReminderCard({
   items,
+  dhikrOptions,
   onSave,
   onDelete,
   onToggle,
-}: Props): React.JSX.Element {
+}: DhikrReminderCardProps): React.JSX.Element {
   const p = useUntai();
-  const { allItems } = useCustomContent();
   const [draft, setDraft] = useState<FlexibleReminderSetting | null>(null);
   const [hourText, setHourText] = useState("06");
   const [minuteText, setMinuteText] = useState("00");
-
-  const dhikrOptions = useMemo(() => allItems.filter((x) => !x.archived), [allItems]);
 
   function openNew() {
     const next = emptyItem();
@@ -84,10 +73,6 @@ export default function DhikrReminderCard({
     setDraft({ ...item });
     setHourText(pad2(item.hour));
     setMinuteText(pad2(item.minute));
-  }
-
-  function close() {
-    setDraft(null);
   }
 
   function applyClock(hour: number, minute: number) {
@@ -108,9 +93,7 @@ export default function DhikrReminderCard({
     setHourText(digits);
     if (!draft || digits === "") return;
     const n = Number(digits);
-    if (Number.isInteger(n) && n >= 0 && n <= 23) {
-      setDraft({ ...draft, hour: n });
-    }
+    if (Number.isInteger(n) && n >= 0 && n <= 23) setDraft({ ...draft, hour: n });
   }
 
   function handleMinuteChange(raw: string) {
@@ -118,9 +101,7 @@ export default function DhikrReminderCard({
     setMinuteText(digits);
     if (!draft || digits === "") return;
     const n = Number(digits);
-    if (Number.isInteger(n) && n >= 0 && n <= 59) {
-      setDraft({ ...draft, minute: n });
-    }
+    if (Number.isInteger(n) && n >= 0 && n <= 59) setDraft({ ...draft, minute: n });
   }
 
   function normalizeTimeInputs() {
@@ -132,8 +113,9 @@ export default function DhikrReminderCard({
 
   function toggleDay(day: number) {
     if (!draft) return;
-    const has = draft.days.includes(day);
-    const days = has ? draft.days.filter((d) => d !== day) : [...draft.days, day];
+    const days = draft.days.includes(day)
+      ? draft.days.filter((d) => d !== day)
+      : [...draft.days, day];
     setDraft({ ...draft, days });
   }
 
@@ -149,25 +131,14 @@ export default function DhikrReminderCard({
       Alert.alert("Pilih hari", "Pilih minimal satu hari pengingat.");
       return;
     }
-    await onSave({
-      ...draft,
-      hour,
-      minute,
-      label: draft.label.trim() || "Pengingat dzikir",
-    });
-    close();
+    await onSave({ ...draft, hour, minute, label: draft.label.trim() || "Pengingat dzikir" });
+    setDraft(null);
   }
 
   function confirmDelete(item: FlexibleReminderSetting) {
     Alert.alert("Hapus pengingat?", "Jadwal notifikasi ini akan dibatalkan.", [
       { text: "Batal", style: "cancel" },
-      {
-        text: "Hapus",
-        style: "destructive",
-        onPress: () => {
-          void onDelete(item);
-        },
-      },
+      { text: "Hapus", style: "destructive", onPress: () => { void onDelete(item); } },
     ]);
   }
 
@@ -175,62 +146,37 @@ export default function DhikrReminderCard({
     <View
       style={[
         styles.card,
-        {
-          backgroundColor: p.surface,
-          borderColor: p.line,
-          shadowColor: p.night ? "#000" : p.ink,
-        },
+        { backgroundColor: p.surface, borderColor: p.line, shadowColor: p.night ? UNTAI_ACCENTS.shadowDark : p.ink },
       ]}
     >
-      <View style={{ gap: 2 }}>
-        <T size={16} weight="bold">
-          Pengingat Dzikir
-        </T>
-        <T size={13} muted>
-          Atur jam custom (bebas per menit), hari, dan bacaan dzikir.
-        </T>
+      <View style={styles.header}>
+        <T size={16} weight="bold">Pengingat Dzikir</T>
+        <T size={13} muted>Atur jam custom (bebas per menit), hari, dan bacaan dzikir.</T>
       </View>
 
       {items.length === 0 ? (
         <View style={[styles.emptyBox, { backgroundColor: p.bg, borderColor: p.line }]}>
-          <T size={13} muted>
-            Belum ada pengingat dzikir.
-          </T>
+          <T size={13} muted>Belum ada pengingat dzikir.</T>
         </View>
       ) : (
-        <View style={{ gap: 10 }}>
+        <View style={styles.list}>
           {items.map((item) => (
-            <View
-              key={item.id}
-              style={[
-                styles.reminderRow,
-                { backgroundColor: p.bg, borderColor: p.line },
-              ]}
-            >
-              <View style={{ flex: 1, gap: 2 }}>
-                <T size={15} weight="bold">
-                  {item.label}
-                </T>
+            <View key={item.id} style={[styles.reminderRow, { backgroundColor: p.bg, borderColor: p.line }]}>
+              <View style={styles.rowText}>
+                <T size={15} weight="bold">{item.label}</T>
                 <T size={12} muted>
                   {formatReminderClock(item.hour, item.minute)} · {formatReminderDays(item.days)}
                 </T>
               </View>
               <Pressable
-                onPress={() => {
-                  void onToggle(item, !item.enabled);
-                }}
+                onPress={() => { void onToggle(item, !item.enabled); }}
                 accessibilityRole="switch"
                 accessibilityState={{ checked: item.enabled }}
                 accessibilityLabel={`Aktifkan ${item.label}`}
               >
                 <Toggle value={item.enabled} />
               </Pressable>
-              <CircleButton
-                plain
-                icon="pencil-outline"
-                label={`Ubah ${item.label}`}
-                onPress={() => openEdit(item)}
-              />
+              <CircleButton plain icon="pencil-outline" label={`Ubah ${item.label}`} onPress={() => openEdit(item)} />
               <Pressable
                 onPress={() => confirmDelete(item)}
                 accessibilityRole="button"
@@ -245,233 +191,25 @@ export default function DhikrReminderCard({
       )}
 
       {!draft ? (
-        <Button
-          variant="outline"
-          icon="add"
-          label="Tambah pengingat"
-          onPress={openNew}
-        />
+        <Button variant="outline" icon="add" label="Tambah pengingat" onPress={openNew} />
       ) : (
-        <View style={[styles.editor, { backgroundColor: p.bg, borderColor: p.line }]}>
-          <T size={16} weight="bold">
-            {items.some((x) => x.id === draft.id) ? "Ubah pengingat" : "Pengingat baru"}
-          </T>
-
-          <TextInput
-            value={draft.label}
-            onChangeText={(label) => setDraft({ ...draft, label })}
-            placeholder="Nama pengingat"
-            placeholderTextColor={p.muted}
-            style={[
-              styles.nameInput,
-              {
-                fontFamily: font.regular,
-                color: p.ink,
-                backgroundColor: p.surface,
-                borderColor: p.line,
-              },
-            ]}
-            accessibilityLabel="Nama pengingat"
-          />
-
-          <View style={{ gap: 8 }}>
-            <T size={13} weight="bold">
-              Jam pengingat (ketik bebas atau atur cepat)
-            </T>
-            <View style={styles.clockRow}>
-              <TextInput
-                value={hourText}
-                onChangeText={handleHourChange}
-                onBlur={normalizeTimeInputs}
-                keyboardType="number-pad"
-                maxLength={2}
-                selectTextOnFocus
-                style={[
-                  styles.clockInput,
-                  {
-                    fontFamily: font.black,
-                    color: p.ink,
-                    backgroundColor: p.surface,
-                    borderColor: p.ink,
-                  },
-                ]}
-                accessibilityLabel="Jam (0 sampai 23)"
-              />
-              <T size={28} weight="black">
-                :
-              </T>
-              <TextInput
-                value={minuteText}
-                onChangeText={handleMinuteChange}
-                onBlur={normalizeTimeInputs}
-                keyboardType="number-pad"
-                maxLength={2}
-                selectTextOnFocus
-                style={[
-                  styles.clockInput,
-                  {
-                    fontFamily: font.black,
-                    color: p.ink,
-                    backgroundColor: p.surface,
-                    borderColor: p.ink,
-                  },
-                ]}
-                accessibilityLabel="Menit (0 sampai 59)"
-              />
-            </View>
-
-            <View style={styles.stepRow}>
-              {[
-                { label: "-15m", delta: -15 },
-                { label: "-5m", delta: -5 },
-                { label: "+5m", delta: 5 },
-                { label: "+15m", delta: 15 },
-              ].map((s) => (
-                <Pressable
-                  key={s.label}
-                  onPress={() => stepMinutes(s.delta)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Geser waktu ${s.label}`}
-                  style={[
-                    styles.miniChip,
-                    { backgroundColor: p.surface, borderColor: p.line },
-                  ]}
-                >
-                  <T size={12} weight="bold">
-                    {s.label}
-                  </T>
-                </Pressable>
-              ))}
-            </View>
-
-            <View style={styles.stepRow}>
-              {TIME_PRESETS.map((preset) => {
-                const active = draft.hour === preset.hour && draft.minute === preset.minute;
-                return (
-                  <Pressable
-                    key={preset.label}
-                    onPress={() => applyClock(preset.hour, preset.minute)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Atur jam ${preset.label}`}
-                    style={[
-                      styles.miniChip,
-                      {
-                        backgroundColor: active ? p.accent : p.surface,
-                        borderColor: active ? p.accent : p.line,
-                      },
-                    ]}
-                  >
-                    <T size={12} weight="semi" color={active ? p.onAccent : p.ink}>
-                      {preset.label}
-                    </T>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={{ gap: 6 }}>
-            <T size={13} weight="bold">
-              Hari aktif
-            </T>
-            <View style={styles.chipWrap}>
-              {DAY_OPTIONS.map((day) => {
-                const active = draft.days.includes(day.value);
-                return (
-                  <Pressable
-                    key={day.value}
-                    onPress={() => toggleDay(day.value)}
-                    accessibilityRole="button"
-                    accessibilityLabel={day.label}
-                    accessibilityState={{ selected: active }}
-                    style={[
-                      styles.chip,
-                      {
-                        backgroundColor: active ? p.accent : p.surface,
-                        borderColor: active ? p.accent : p.line,
-                      },
-                    ]}
-                  >
-                    <T size={12} weight="bold" color={active ? p.onAccent : p.ink}>
-                      {day.label}
-                    </T>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={{ gap: 6 }}>
-            <T size={13} weight="bold">
-              Dzikir (opsional)
-            </T>
-            <View style={styles.chipWrap}>
-              <Pressable
-                onPress={() => setDraft({ ...draft, dhikrId: null })}
-                accessibilityRole="button"
-                accessibilityLabel="Tanpa dzikir tertentu"
-                accessibilityState={{ selected: draft.dhikrId === null }}
-                style={[
-                  styles.chip,
-                  {
-                    backgroundColor: draft.dhikrId === null ? p.accent : p.surface,
-                    borderColor: draft.dhikrId === null ? p.accent : p.line,
-                  },
-                ]}
-              >
-                <T
-                  size={12}
-                  weight="bold"
-                  color={draft.dhikrId === null ? p.onAccent : p.ink}
-                >
-                  Umum
-                </T>
-              </Pressable>
-              {dhikrOptions.slice(0, 6).map((d) => {
-                const active = draft.dhikrId === d.id;
-                return (
-                  <Pressable
-                    key={d.id}
-                    onPress={() => setDraft({ ...draft, dhikrId: d.id })}
-                    accessibilityRole="button"
-                    accessibilityLabel={d.name}
-                    accessibilityState={{ selected: active }}
-                    style={[
-                      styles.chip,
-                      {
-                        backgroundColor: active ? p.accent : p.surface,
-                        borderColor: active ? p.accent : p.line,
-                      },
-                    ]}
-                  >
-                    <T
-                      size={12}
-                      weight="bold"
-                      color={active ? p.onAccent : p.ink}
-                      numberOfLines={1}
-                    >
-                      {d.name}
-                    </T>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={styles.editorActions}>
-            <View style={{ flex: 1 }}>
-              <Button variant="outline" label="Batal" onPress={close} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button
-                label="Simpan"
-                onPress={() => {
-                  void handleSave();
-                }}
-              />
-            </View>
-          </View>
-        </View>
+        <DhikrReminderEditor
+          draft={draft}
+          isEditing={items.some((x) => x.id === draft.id)}
+          hourText={hourText}
+          minuteText={minuteText}
+          dhikrOptions={dhikrOptions}
+          onChangeLabel={(label) => setDraft({ ...draft, label })}
+          onChangeHour={handleHourChange}
+          onChangeMinute={handleMinuteChange}
+          onBlurClock={normalizeTimeInputs}
+          onStepMinutes={stepMinutes}
+          onApplyClock={applyClock}
+          onToggleDay={toggleDay}
+          onSelectDhikr={(dhikrId) => setDraft({ ...draft, dhikrId })}
+          onCancel={() => setDraft(null)}
+          onSave={() => { void handleSave(); }}
+        />
       )}
     </View>
   );
@@ -479,93 +217,16 @@ export default function DhikrReminderCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
-    borderWidth: 1,
-    padding: 18,
-    gap: 14,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
+    borderRadius: 24, borderWidth: 1, padding: 18, gap: 14,
+    shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 4,
   },
-  emptyBox: {
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingVertical: 18,
-    alignItems: "center",
-  },
+  header: { gap: 2 },
+  list: { gap: 10 },
+  rowText: { flex: 1, gap: 2 },
+  emptyBox: { borderRadius: 16, borderWidth: 1, paddingVertical: 18, alignItems: "center" },
   reminderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    borderRadius: 18,
-    borderWidth: 1,
-    paddingLeft: 14,
-    paddingRight: 4,
-    paddingVertical: 10,
+    flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 18, borderWidth: 1,
+    paddingLeft: 14, paddingRight: 4, paddingVertical: 10,
   },
-  trashBtn: {
-    width: 38,
-    height: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  editor: {
-    borderRadius: 20,
-    borderWidth: 1,
-    padding: 14,
-    gap: 12,
-  },
-  nameInput: {
-    minHeight: 48,
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    fontSize: 15,
-  },
-  clockRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-  },
-  clockInput: {
-    width: 78,
-    height: 58,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    fontSize: 28,
-    textAlign: "center",
-    fontVariant: ["tabular-nums"],
-  },
-  stepRow: {
-    flexDirection: "row",
-    gap: 6,
-  },
-  miniChip: {
-    flex: 1,
-    minHeight: 36,
-    borderRadius: 999,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chipWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
-  },
-  chip: {
-    minHeight: 36,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  editorActions: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 4,
-  },
+  trashBtn: { width: 38, height: 44, alignItems: "center", justifyContent: "center" },
 });

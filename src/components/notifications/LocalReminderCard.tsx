@@ -8,7 +8,6 @@ import React from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { NOTIFICATION_CONFIG } from "@/constants/config";
-import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
 import type { ScheduledLocalReminder } from "@/types";
 import { formatNotificationTimestamp } from "@/utils/notificationRouting";
@@ -37,8 +36,7 @@ export default function LocalReminderCard({
   onScheduleDaily,
   onCancelActive,
 }: LocalReminderCardProps): React.JSX.Element {
-  const { colors } = useTheme();
-  const { component } = useAppStyles();
+  const { colors, component } = useAppStyles();
 
   const dailyHour = String(NOTIFICATION_CONFIG.DAILY_DHIKR_HOUR).padStart(2, "0");
   const dailyMinute = String(NOTIFICATION_CONFIG.DAILY_DHIKR_MINUTE).padStart(2, "0");

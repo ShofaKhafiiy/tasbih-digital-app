@@ -1,46 +1,33 @@
 /**
- * @file Layar Pengingat Ibadah bergaya Untai dengan tema waktu salat & jam dzikir fleksibel.
+ * @file Layar Pengingat Ibadah bergaya Untai dengan tema waktu salat dan jam dzikir fleksibel.
  * @layer App / Screens
  */
 
 import { type Href, router } from "expo-router";
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import DhikrReminderCard from "@/components/notifications/DhikrReminderCard";
 import PrayerReminderCard from "@/components/notifications/PrayerReminderCard";
 import PushDiagnosticsSection from "@/components/notifications/PushDiagnosticsSection";
-import { Header, T } from "@/components/untai/controls";
-import UntaiTabsTheme from "@/components/untai/UntaiTabsTheme";
-import { useUntai } from "@/components/untai/theme";
+import { Header, T } from "@/components/untai/UntaiControls";
 import { APP_CONFIG } from "@/constants/config";
-import { PrayerScheduleProvider } from "@/context/PrayerScheduleContext";
+import { useCustomContent } from "@/context/CustomContentContext";
+import { UntaiTabsTheme, useUntai } from "@/context/UntaiThemeContext";
 import { useNotificationCenter } from "@/hooks/useNotificationCenter";
 import { useLastNotification } from "@/hooks/useNotificationListeners";
 
 function NotificationsContent(): React.JSX.Element {
   const p = useUntai();
+  const { allItems } = useCustomContent();
+  const dhikrOptions = useMemo(() => allItems.filter((x) => !x.archived), [allItems]);
 
   const {
-    reminders,
-    expoPushToken,
-    permissionStatus,
-    isPhysicalDevice,
-    activeReminder,
-    isLoading,
-    errorMessage,
-    isCopied,
-    togglePrayerReminders,
-    saveReminderItem,
-    deleteReminderItem,
-    toggleReminderItem,
-    registerPushToken,
-    triggerInstantNotification,
-    scheduleDelayedReminder,
-    scheduleDailyDhikrReminder,
-    cancelActiveReminder,
-    copyPushToken,
+    reminders, expoPushToken, permissionStatus, isPhysicalDevice, activeReminder,
+    isLoading, errorMessage, isCopied, togglePrayerReminders, saveReminderItem,
+    deleteReminderItem, toggleReminderItem, registerPushToken, triggerInstantNotification,
+    scheduleDelayedReminder, scheduleDailyDhikrReminder, cancelActiveReminder, copyPushToken,
   } = useNotificationCenter();
 
   const lastNotification = useLastNotification();
@@ -78,7 +65,7 @@ function NotificationsContent(): React.JSX.Element {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <T size={13} muted style={{ paddingHorizontal: 4 }}>
+        <T size={13} muted style={styles.subtitle}>
           Atur pengingat waktu salat dan dzikir harian Anda dengan jam bebas.
         </T>
 
@@ -87,19 +74,15 @@ function NotificationsContent(): React.JSX.Element {
             style={[styles.errorBox, { backgroundColor: p.surface, borderColor: p.danger }]}
             accessibilityLiveRegion="polite"
           >
-            <T size={13} color={p.danger}>
-              {errorMessage}
-            </T>
+            <T size={13} color={p.danger}>{errorMessage}</T>
           </View>
         )}
 
-        <PrayerReminderCard
-          enabled={reminders.prayerEnabled}
-          onToggle={togglePrayerReminders}
-        />
+        <PrayerReminderCard enabled={reminders.prayerEnabled} onToggle={togglePrayerReminders} />
 
         <DhikrReminderCard
           items={reminders.items ?? []}
+          dhikrOptions={dhikrOptions}
           onSave={saveReminderItem}
           onDelete={deleteReminderItem}
           onToggle={toggleReminderItem}
@@ -126,42 +109,30 @@ function NotificationsContent(): React.JSX.Element {
         )}
 
         <Pressable onPress={handleVersionTap} style={styles.footer}>
-          <T size={12} muted>
-            Tasbih Digital v{APP_CONFIG.VERSION}
-          </T>
+          <T size={12} muted>Tasbih Digital v{APP_CONFIG.VERSION}</T>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-/** Layar Pengingat Ibadah terbungkus tema waktu salat Untai. */
+/**
+ * Layar Pengingat Ibadah yang terbungkus tema lima waktu salat Untai.
+ *
+ * @returns Elemen JSX layar Pengingat Ibadah.
+ */
 export default function NotificationsScreen(): React.JSX.Element {
   return (
-    <PrayerScheduleProvider>
-      <UntaiTabsTheme>
-        <NotificationsContent />
-      </UntaiTabsTheme>
-    </PrayerScheduleProvider>
+    <UntaiTabsTheme>
+      <NotificationsContent />
+    </UntaiTabsTheme>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-  },
-  scroll: {
-    padding: 18,
-    gap: 16,
-    paddingBottom: 32,
-  },
-  errorBox: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 12,
-  },
-  footer: {
-    alignItems: "center",
-    paddingVertical: 12,
-  },
+  safe: { flex: 1 },
+  scroll: { padding: 18, gap: 16, paddingBottom: 32 },
+  subtitle: { paddingHorizontal: 4 },
+  errorBox: { borderRadius: 16, borderWidth: 1, padding: 12 },
+  footer: { alignItems: "center", paddingVertical: 12 },
 });

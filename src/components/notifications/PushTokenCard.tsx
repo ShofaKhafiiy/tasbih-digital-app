@@ -7,7 +7,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import React from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
-import { useTheme } from "@/context/ThemeContext";
 import { useAppStyles } from "@/styles";
 import type { NotificationPermissionState } from "@/types";
 
@@ -46,8 +45,7 @@ export default function PushTokenCard({
   onRegisterToken,
   onCopyToken,
 }: PushTokenCardProps): React.JSX.Element {
-  const { colors } = useTheme();
-  const { component } = useAppStyles();
+  const { colors, component } = useAppStyles();
 
   const canCopy = expoPushToken !== null && !isLoading;
 

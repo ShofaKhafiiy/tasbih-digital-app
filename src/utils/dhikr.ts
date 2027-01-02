@@ -16,7 +16,12 @@ export const TARGET_MAX = SESSION_CONFIG.TARGET_MAX;
 
 const defaultDhikr = DHIKR_LIST[0];
 
-/** Menggabungkan daftar bawaan dengan konten buatan pengguna. */
+/**
+ * Menggabungkan daftar dzikir dan doa bawaan dengan konten buatan pengguna.
+ *
+ * @param custom - Daftar konten buatan pengguna yang ingin digabungkan.
+ * @returns Array baru berisi seluruh dzikir dan doa yang tersedia.
+ */
 export function mergeContent(custom: Dhikr[] = []): Dhikr[] {
   return [...DHIKR_LIST, ...DOA_LIST, ...custom];
 }
@@ -34,18 +39,34 @@ export function getDhikrById(id?: string, custom: Dhikr[] = []): Dhikr {
   return all.find((item) => item.id === id) ?? defaultDhikr;
 }
 
-/** Memeriksa apakah ID adalah milik konten buatan pengguna. */
+/**
+ * Memeriksa apakah ID merupakan milik konten buatan pengguna.
+ *
+ * @param id - ID konten yang diperiksa.
+ * @param custom - Daftar konten buatan pengguna.
+ * @returns `true` bila ID ditemukan di daftar kustom.
+ */
 export function isCustomContentId(id: string, custom: Dhikr[]): boolean {
   return custom.some((item) => item.id === id);
 }
 
-/** Membuat ID lokal untuk konten buatan pengguna. */
+/**
+ * Membuat ID lokal unik untuk konten buatan pengguna.
+ *
+ * @param kind - Jenis konten (`"dzikr"` atau `"doa"`).
+ * @returns String ID lokal berprefiks sesuai jenis konten.
+ */
 export function createCustomContentId(kind: ContentKind): string {
   const prefix = kind === "doa" ? "custom-doa" : "custom-dhikr";
   return `${prefix}-${Date.now()}`;
 }
 
-/** Memvalidasi input konten buatan pengguna. */
+/**
+ * Memvalidasi input pembuatan atau penyuntingan konten buatan pengguna.
+ *
+ * @param input - Nama, teks Arab, deskripsi, dan target hitungan yang akan divalidasi.
+ * @returns Pesan kesalahan berbahasa Indonesia bila tidak valid, atau `null` bila valid.
+ */
 export function validateCustomContent(input: {
   name: string;
   arabic: string;
@@ -60,6 +81,10 @@ export function validateCustomContent(input: {
 
 /**
  * Membatasi nilai target ke dalam rentang `[TARGET_MIN, TARGET_MAX]`.
+ *
+ * @param value - Nilai target masukan.
+ * @param fallback - Nilai cadangan apabila `value` bukan angka valid.
+ * @returns Nilai target bilangan bulat yang berada dalam rentang valid.
  */
 export function clampTarget(value: number, fallback = defaultDhikr.target): number {
   if (!Number.isFinite(value)) return fallback;
@@ -68,6 +93,9 @@ export function clampTarget(value: number, fallback = defaultDhikr.target): numb
 
 /**
  * Memeriksa apakah nilai target berupa bilangan bulat dalam rentang valid.
+ *
+ * @param value - Angka target yang diperiksa.
+ * @returns `true` bila bilangan bulat dan berada di `[TARGET_MIN, TARGET_MAX]`.
  */
 export function isValidTarget(value: number): boolean {
   return Number.isInteger(value) && value >= TARGET_MIN && value <= TARGET_MAX;
